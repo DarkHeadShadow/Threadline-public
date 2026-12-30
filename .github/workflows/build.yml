@@ -1,0 +1,98 @@
+# Builds the Threadline installers on Windows, macOS and Linux. Runs only when started by hand
+# (Actions → "Telepítők építése" → Run workflow); nothing runs on push. The results are attached to the run as artifacts.
+name: Telepítők építése
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Verziószám (pl. 0.1.0)"
+        required: true
+        default: "0.2.1"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest        # Apple Silicon
+            name: macos-arm64
+          - os: macos-13            # Intel
+            name: macos-x64
+          - os: ubuntu-22.04
+            name: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: A felület fordítása
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Linux rendszercsomagok (GTK, WebKit2GTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgirepository1.0-dev libcairo2-dev gir1.2-webkit2-4.1 libwebkit2gtk-4.1-0 fuse libfuse2
+
+      - name: Python-függőségek
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-build.txt
+
+      - name: macOS-ikon
+        if: runner.os == 'macOS'
+        run: sh packaging/macos/make-icns.sh
+
+      - name: PyInstaller
+        run: pyinstaller packaging/threadline.spec --noconfirm --distpath packaging/dist --workpath packaging/build
+
+      - name: Windows-telepítő (Inno Setup)
+        if: runner.os == 'Windows'
+        run: |
+          choco install innosetup --no-progress -y
+          iscc /DAppVersion=${{ inputs.version }} packaging\windows\threadline.iss
+
+      - name: macOS lemezkép (.dmg)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil create -volname Threadline -srcfolder packaging/dist/Threadline.app -ov -format UDZO \
+            "packaging/dist/Threadline-${{ inputs.version }}-${{ matrix.name }}.dmg"
+
+      - name: Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          APPDIR=packaging/build/Threadline.AppDir
+          mkdir -p "$APPDIR/usr/bin"
+          cp -r packaging/dist/Threadline/. "$APPDIR/usr/bin/"
+          cp packaging/linux/threadline.desktop "$APPDIR/threadline.desktop"
+          cp assets/brand/png/icon-256.png "$APPDIR/threadline.png"
+          printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/Threadline" "$@"\n' > "$APPDIR/AppRun"
+          chmod +x "$APPDIR/AppRun"
+          curl -sSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool "$APPDIR" "packaging/dist/Threadline-${{ inputs.version }}-${{ matrix.name }}.AppImage"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Threadline-${{ inputs.version }}-${{ matrix.name }}
+          path: |
+            packaging/dist/*.exe
+            packaging/dist/*.dmg
+            packaging/dist/*.AppImage
+          if-no-files-found: error

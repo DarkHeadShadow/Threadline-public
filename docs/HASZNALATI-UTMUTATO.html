@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline – használati útmutató</title>
+<style>
+:root { --ink: #1c1e23; --muted: #5b6470; --line: #d5dbe1; --accent: #24527a; --soft: #eef3f8; --note: #fff8e6; --note-line: #d8b44a; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 940px; padding: 32px 28px 64px; font: 15px/1.6 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+h1 { margin: 0 0 4px; font: 700 34px/1.2 Georgia, "Times New Roman", serif; }
+h2 { margin: 40px 0 10px; padding-bottom: 4px; font: 700 22px/1.3 Georgia, serif; border-bottom: 2px solid var(--line); }
+h3 { margin: 24px 0 6px; font-size: 17px; }
+p, li { max-width: 78ch; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+code, kbd { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+kbd { padding: 1px 6px; background: #f3f4f6; border: 1px solid #c9ced6; border-bottom-width: 2px; border-radius: 4px; white-space: nowrap; }
+.sub { margin: 0 0 18px; color: var(--muted); }
+.lead { padding: 16px 20px; background: var(--soft); border-left: 4px solid var(--accent); border-radius: 6px; }
+.lead p { margin: 6px 0; }
+.toc { columns: 2; column-gap: 32px; padding: 14px 20px 14px 38px; background: #fafbfc; border: 1px solid var(--line); border-radius: 6px; }
+.toc li { break-inside: avoid; }
+a { color: var(--accent); }
+.tip, .warn { margin: 12px 0; padding: 10px 14px; border-radius: 6px; }
+.tip { background: var(--soft); border-left: 4px solid var(--accent); }
+.warn { background: var(--note); border-left: 4px solid var(--note-line); }
+.tip strong:first-child, .warn strong:first-child { display: block; margin-bottom: 2px; }
+table { width: 100%; margin: 10px 0 16px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #f3f5f8; font-weight: 600; }
+figure { margin: 18px 0; }
+figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; text-align: center; }
+.flow { display: block; width: 100%; height: auto; max-width: 820px; margin: 0 auto; }
+.flow .node rect { stroke-width: 1.5; }
+.flow .t { font: 600 15px system-ui, "Segoe UI", sans-serif; fill: #1c1e23; }
+.flow .s { font: 12.5px system-ui, "Segoe UI", sans-serif; fill: #44505e; }
+.flow .phase { font: 700 12px system-ui, "Segoe UI", sans-serif; fill: #5b6470; letter-spacing: .06em; }
+.flow .lbl { font: 600 12.5px system-ui, "Segoe UI", sans-serif; fill: #24527a; }
+.flow .edge { fill: none; stroke: #5b6470; stroke-width: 1.6; }
+.flow .loop { fill: none; stroke: #24527a; stroke-width: 1.6; stroke-dasharray: 6 4; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 40px; margin: 10px 0; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; color: #fff; background: var(--accent); border-radius: 50%; font-weight: 700; font-size: 13px; line-height: 26px; text-align: center; }
+.menu-path { font-weight: 600; white-space: nowrap; }
+@page {
+  size: A4; margin: 16mm 15mm 18mm;
+  @bottom-center { content: "Threadline – használati útmutató · " counter(page) " / " counter(pages); font: 8.5pt system-ui, "Segoe UI", sans-serif; color: #5b6470; }
+}
+@media print {
+  body { max-width: none; padding: 0; font-size: 11pt; }
+  .colophon { margin-top: 14px !important; break-before: avoid; }
+  h2, h3 { break-after: avoid; }
+  figure, table, .tip, .warn { break-inside: avoid; }
+  .flow { max-width: 600px; }
+  .toc { columns: 2; }
+  a { color: inherit; text-decoration: none; }
+}
+.toc-sub { margin: 2px 0 6px; padding-left: 0; font-size: 12.5px; list-style: none; line-height: 1.55; }
+.toc-sub li { display: inline; } .toc-sub li:not(:last-child)::after { content: " · "; color: #8a93a6; }
+</style>
+</head>
+<body>
+
+<h1>Threadline</h1>
+<p class="sub">Használati útmutató · beszélgetések egy idővonalon, forenzikus vizsgálathoz<br>Készítő és fejlesztő: <strong>DarkHeadShadow</strong></p>
+
+<div class="lead">
+  <p><strong>Mi ez?</strong> A Threadline a telefonról és számítógépről exportált beszélgetéseket (Messenger, Instagram, WhatsApp, Telegram, e-mail) egyetlen,
+  személyekre bontott idővonalon mutatja meg. Egy személy összes üzenete – bármelyik csatornán írt – egy helyen, időrendben olvasható, kereshető, elemezhető.</p>
+  <p><strong>Kinek?</strong> Vizsgálóknak, szakértőknek, akiknek egy ügy elektronikus kommunikációját kell áttekinteniük, és az eredményt hitelesen, ellenőrizhetően kell átadniuk.</p>
+  <p><strong>Alapelvek.</strong> A program <em>teljesen offline</em> működik, semmit nem küld az internetre. A bizonyítékot (az exportot) csak olvassa, sosem módosítja.
+  Minden importált fájlnak és mellékletnek SHA-256 ujjlenyomata van, minden üzenetnél látszik, melyik fájl melyik rekordjából származik. Minden műveletet
+  egy hash-lánccal védett <em>audit-napló</em> rögzít. A vizsgáló saját munkája (jegyzet, jelölés) mindig elkülönül a bizonyítéktól.</p>
+</div>
+
+<h2 id="tartalom">Tartalom</h2>
+<ol class="toc">
+  <li><a href="#menet">A vizsgálat menete (folyamatábra)</a></li>
+  <li><a href="#inditas">Indítás és az ügyek</a></li>
+  <li><a href="#kepernyo">A képernyő felépítése</a></li>
+  <li><a href="#import">Importálás</a></li>
+  <li><a href="#tulajdonos">A tulajdonos beállítása</a></li>
+  <li><a href="#szemelyek">Személyek rendezése</a></li>
+  <li><a href="#attekintes">Áttekintés</a></li>
+  <li><a href="#idovonal">Az idővonal</a></li>
+  <li><a href="#kozos">Közös idővonal</a></li>
+  <li><a href="#kereses">Keresés</a></li>
+  <li><a href="#kulcsszo">Kulcsszólisták</a></li>
+  <li><a href="#elemzes">Elemző nézetek</a>
+    <ol class="toc-sub"><li><a href="#kapcsolati-halo">🕸 Kapcsolati háló</a></li><li><a href="#aktivitasi-terkep">🔥 Aktivitási térkép</a></li><li><a href="#hasonlo-kepek">🖼 Hasonló képek</a></li><li><a href="#szoveg-a-kepeken-ocr">🔤 Szöveg a képeken (OCR)</a></li><li><a href="#hanguzenetek-atirata">🎙 Hangüzenetek átirata</a></li><li><a href="#a-kiolvasott-szovegek-ellenorzese-es-javitasa">✓ A kiolvasott szövegek ellenőrzése és javítása</a></li><li><a href="#valtozasok">📈 Változások</a></li><li><a href="#hivasok">📞 Hívások</a></li><li><a href="#csoportok">👥 Csoportok</a></li><li><a href="#kozos-adatok">⛓ Közös adatok</a></li><li><a href="#jellemzo-kifejezesek">Jellemző kifejezések</a></li><li><a href="#kifejezesek-idoben">🔤 Kifejezések időben</a></li><li><a href="#ket-szemely-osszevetese">⚖ Két személy összevetése</a></li><li><a href="#visszavont-uzenetek">↶ Visszavont üzenetek</a></li><li><a href="#azonos-fajlok">⧉ Azonos fájlok</a></li><li><a href="#kinyert-adatok">🧾 Kinyert adatok</a></li><li><a href="#kepek-metaadatai">📷 Képek metaadatai</a></li><li><a href="#statisztika">Statisztika</a></li></ol></li>
+  <li><a href="#jeloles">Megjelölés</a></li>
+  <li><a href="#jegyzet">Jegyzetek</a></li>
+  <li><a href="#kronologia">Kronológia</a></li>
+  <li><a href="#jelentes">Jelentések</a>
+    <ol class="toc-sub"><li><a href="#jelentesszerkeszto-osszefoglalo-jelentes">🧩 Jelentésszerkesztő – összefoglaló jelentés</a></li><li><a href="#tablazat-excel-csv">Táblázat (Excel / CSV)</a></li><li><a href="#jelentes-pdf-ben">Jelentés PDF-ben</a></li></ol></li>
+  <li><a href="#atadas">Átadási csomag</a></li>
+  <li><a href="#audit">Audit-napló</a></li>
+  <li><a href="#mentes">Biztonsági mentések</a></li>
+  <li><a href="#billentyuk">Gyorsbillentyűk</a></li>
+  <li><a href="#korlatok">Amit érdemes tudni (korlátok)</a></li>
+  <li><a href="#hiba">Hibaelhárítás</a></li>
+</ol>
+
+<h2 id="menet">1. A vizsgálat menete</h2>
+<p>Egy vizsgálat jellemzően az alábbi lépésekben halad. Az elemzés ritkán egyenes vonalú: egy új kérdés visszavisz a feltáráshoz, egy újonnan előkerült
+mentés pedig az importáláshoz. Minden lépés bekerül az audit-naplóba.</p>
+
+<figure>
+<svg class="flow" viewBox="0 0 800 1086" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">A vizsgálat menete a Threadline-ban</title>
+  <desc id="flow-desc">Ügy megnyitása, források importálása, gépi feldolgozás (képek szövege, hangüzenetek átirata), tulajdonos ellenőrzése, személyek rendezése, feltérképezés, keresés, idővonal-elemzés, értékelés (jelölés, jegyzetek, kronológia),
+  majd döntés: ha új kérdés merül fel, vissza a feltérképezéshez; ha új forrás kerül elő, vissza az importáláshoz; ha kész, jelentés, ellenőrzés és átadási csomag.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+    <marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#24527a"/></marker>
+  </defs>
+
+  <!-- phase bands -->
+  <rect x="10" y="18" width="126" height="382" rx="8" fill="#eef3f8"/>
+  <text class="phase" x="73" y="214" text-anchor="middle">ELŐKÉSZÍTÉS</text>
+  <rect x="10" y="410" width="126" height="230" rx="8" fill="#eef7f0"/>
+  <text class="phase" x="73" y="530" text-anchor="middle">FELTÁRÁS</text>
+  <rect x="10" y="650" width="126" height="150" rx="8" fill="#fff8e6"/>
+  <text class="phase" x="73" y="730" text-anchor="middle">ÉRTÉKELÉS</text>
+  <rect x="10" y="810" width="126" height="230" rx="8" fill="#f4eff9"/>
+  <text class="phase" x="73" y="930" text-anchor="middle">ÁTADÁS</text>
+
+  <!-- edges (main flow) -->
+  <path class="edge" d="M380,82 V106" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,158 V182" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,234 V258" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,234 V334" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,386 V422" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,474 V498" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,550 V574" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,626 V662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,714 V728" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,796 V826" marker-end="url(#arrow)"/>
+  <text class="lbl" x="390" y="816">kész</text>
+  <path class="edge" d="M380,878 V902" marker-end="url(#arrow)"/>
+  <path class="edge" d="M380,954 V978" marker-end="url(#arrow)"/>
+
+  <!-- loops -->
+  <path class="loop" d="M530,762 H660 V448 H596" marker-end="url(#arrow-loop)"/>
+  <text class="lbl" x="668" y="606">új kérdés</text>
+  <path class="loop" d="M530,762 H730 V132 H596" marker-end="url(#arrow-loop)"/>
+  <text class="lbl" x="738" y="486" transform="rotate(90 738 486)">új forrás</text>
+
+  <!-- nodes -->
+  <g class="node"><rect x="170" y="30" width="420" height="52" rx="10" fill="#ffffff" stroke="#24527a"/>
+    <text class="t" x="380" y="52" text-anchor="middle">1. Ügy megnyitása vagy létrehozása</text>
+    <text class="s" x="380" y="71" text-anchor="middle">📁 ügygomb a címsorban</text></g>
+  <g class="node"><rect x="170" y="106" width="420" height="52" rx="10" fill="#ffffff" stroke="#24527a"/>
+    <text class="t" x="380" y="128" text-anchor="middle">2. Források importálása</text>
+    <text class="s" x="380" y="147" text-anchor="middle">Importálás · ujjlenyomat · automatikus biztonsági mentés</text></g>
+  <g class="node"><rect x="170" y="182" width="420" height="52" rx="10" fill="#ffffff" stroke="#24527a"/>
+    <text class="t" x="380" y="204" text-anchor="middle">3. Gépi feldolgozás</text>
+    <text class="s" x="380" y="223" text-anchor="middle">szöveg a képeken · hangüzenetek átirata · azonos fájlok</text></g>
+  <g class="node"><rect x="170" y="258" width="420" height="52" rx="10" fill="#ffffff" stroke="#24527a"/>
+    <text class="t" x="380" y="280" text-anchor="middle">4. A tulajdonos ellenőrzése</text>
+    <text class="s" x="380" y="299" text-anchor="middle">Beállítások · ettől függ a küldött / kapott irány</text></g>
+  <g class="node"><rect x="170" y="334" width="420" height="52" rx="10" fill="#ffffff" stroke="#24527a"/>
+    <text class="t" x="380" y="356" text-anchor="middle">5. Személyek rendezése</text>
+    <text class="s" x="380" y="375" text-anchor="middle">összevonási javaslatok · összevonás · szétválasztás</text></g>
+  <g class="node"><rect x="170" y="422" width="420" height="52" rx="10" fill="#ffffff" stroke="#2f7a4a"/>
+    <text class="t" x="380" y="444" text-anchor="middle">6. Feltérképezés</text>
+    <text class="s" x="380" y="463" text-anchor="middle">kapcsolati háló · aktivitási térkép · változások · hívások</text></g>
+  <g class="node"><rect x="170" y="498" width="420" height="52" rx="10" fill="#ffffff" stroke="#2f7a4a"/>
+    <text class="t" x="380" y="520" text-anchor="middle">7. Keresés</text>
+    <text class="s" x="380" y="539" text-anchor="middle">teljes szöveges keresés · kulcsszólisták · kinyert adatok</text></g>
+  <g class="node"><rect x="170" y="574" width="420" height="52" rx="10" fill="#ffffff" stroke="#2f7a4a"/>
+    <text class="t" x="380" y="596" text-anchor="middle">8. Elemzés az idővonalon</text>
+    <text class="s" x="380" y="615" text-anchor="middle">szűrők · közös idővonal · média · képek · forrásadatok</text></g>
+  <g class="node"><rect x="170" y="662" width="420" height="52" rx="10" fill="#ffffff" stroke="#b08a1e"/>
+    <text class="t" x="380" y="684" text-anchor="middle">9. Értékelés</text>
+    <text class="s" x="380" y="703" text-anchor="middle">★ megjelölés · 📝 jegyzetek · 🗓 kronológia</text></g>
+  <g class="node"><polygon points="380,728 530,762 380,796 230,762" fill="#ffffff" stroke="#b08a1e" stroke-width="1.5"/>
+    <text class="t" x="380" y="767" text-anchor="middle">Kész a feltárás?</text></g>
+  <g class="node"><rect x="170" y="826" width="420" height="52" rx="10" fill="#ffffff" stroke="#6b4fa0"/>
+    <text class="t" x="380" y="848" text-anchor="middle">10. Jelentés készítése</text>
+    <text class="s" x="380" y="867" text-anchor="middle">személy · közös idővonal · megjelöltek · kulcsszavak</text></g>
+  <g class="node"><rect x="170" y="902" width="420" height="52" rx="10" fill="#ffffff" stroke="#6b4fa0"/>
+    <text class="t" x="380" y="924" text-anchor="middle">11. Ellenőrzés</text>
+    <text class="s" x="380" y="943" text-anchor="middle">jelentés-hash · audit-lánc · biztonsági mentés</text></g>
+  <g class="node"><rect x="170" y="978" width="420" height="52" rx="10" fill="#ffffff" stroke="#6b4fa0"/>
+    <text class="t" x="380" y="1000" text-anchor="middle">12. Átadási csomag</text>
+    <text class="s" x="380" y="1019" text-anchor="middle">ZIP · átadás-átvételi jegyzőkönyv · SHA256SUMS</text></g>
+
+  <!-- audit footer -->
+  <rect x="170" y="1048" width="420" height="30" rx="6" fill="#f3f5f8" stroke="#d5dbe1"/>
+  <text class="s" x="380" y="1068" text-anchor="middle">🛡 Minden lépés bekerül a hash-lánccal védett audit-naplóba</text>
+</svg>
+<figcaption>A vizsgálat menete. A szaggatott nyilak a visszatéréseket jelölik: új kérdésnél a feltérképezéshez, új forrásnál az importáláshoz.</figcaption>
+</figure>
+
+<h3>A lépések röviden</h3>
+<ol class="steps">
+  <li><strong>Ügy.</strong> Minden vizsgálat egy saját ügymappában (<code>….threadline</code>) él: adatbázis, csatolmányok, audit-napló, jelentések. <a href="#inditas">→ Indítás és az ügyek</a></li>
+  <li><strong>Importálás.</strong> A mentések (exportok) betöltése. Előtte a program magától biztonsági mentést készít. <a href="#import">→ Importálás</a></li>
+  <li><strong>Gépi feldolgozás.</strong> A képek szövegének kiolvasása és a hangüzenetek átírása órákig is tarthat, de a háttérben fut, közben dolgozni lehet: érdemes az importálás után mindjárt elindítani. Ami elkészült, abban a keresés, a kulcsszólisták és a kinyert adatok is keresnek. <a href="#elemzes">→ Elemző nézetek</a></li>
+  <li><strong>Tulajdonos.</strong> Kié a mentés? Ettől függ, melyik üzenet „küldött” és melyik „kapott”. <a href="#tulajdonos">→ A tulajdonos</a></li>
+  <li><strong>Személyek.</strong> Ugyanaz az ember több csatornán több néven szerepelhet: ezeket egy személlyé kell vonni. <a href="#szemelyek">→ Személyek rendezése</a></li>
+  <li><strong>Feltérképezés.</strong> Kik a fontos szereplők, ki kivel, mikor volt aktív a kommunikáció, hol vannak fordulópontok. <a href="#elemzes">→ Elemző nézetek</a></li>
+  <li><strong>Keresés.</strong> Szavak, kifejezések, mentett kulcsszólisták, kinyert adatok (telefonszámok, számlaszámok…) az egész ügyben. <a href="#kereses">→ Keresés</a></li>
+  <li><strong>Elemzés.</strong> A személy idővonala szűrőkkel; egyszerre több személy közös idővonala; képek; minden üzenet forrásadata. <a href="#idovonal">→ Az idővonal</a></li>
+  <li><strong>Értékelés.</strong> A lényeges üzenetek megjelölése, jegyzetek írása hivatkozásokkal, az események kronológiája. <a href="#jeloles">→ Megjelölés</a>, <a href="#jegyzet">→ Jegyzetek</a>, <a href="#kronologia">→ Kronológia</a></li>
+  <li><strong>Jelentés.</strong> Önálló, offline HTML-jelentés, a hash-e az audit-naplóba kerül. <a href="#jelentes">→ Jelentések</a></li>
+  <li><strong>Ellenőrzés.</strong> Egyezik-e a jelentés a rögzített hash-sel, ép-e az audit-lánc. <a href="#audit">→ Audit-napló</a></li>
+  <li><strong>Átadás.</strong> ZIP-csomag jegyzőkönyvvel és hash-jegyzékkel. <a href="#atadas">→ Átadási csomag</a></li>
+</ol>
+
+<h3>A menü csoportjai</h3>
+<p>A bal oldali menü ugyanebben a sorrendben, csoportokba rendezve tartalmazza a program részeit. A számozás a szokásos sorrendet mutatja, nem
+kötelező: bármelyik rész bármikor megnyitható. A tulajdonos beállítása a <span class="menu-path">⚙ Beállítások</span> oldalon van.</p>
+<table>
+  <tr><th style="width:22%">Csoport</th><th style="width:42%">Menüpontok</th><th>Mire való</th></tr>
+  <tr><td><strong>Ügy</strong></td><td>🏠 Áttekintés · 📁 Ügyek</td><td>az ügy adatai, állapota, váltás az ügyek között</td></tr>
+  <tr><td><strong>1. Beolvasás</strong></td><td>⇪ Importálás · 🗂 Források</td><td>a mentések betöltése, a forrásfájlok újraellenőrzése</td></tr>
+  <tr><td><strong>2. Feldolgozás</strong></td><td>🔤 Szöveg a képeken · 🎙 Hangüzenetek átirata · ⧉ Azonos fájlok</td><td>gépi előkészítés; a hosszú futásokat érdemes korán indítani</td></tr>
+  <tr><td><strong>3. Személyek</strong></td><td>👤 Személyek · 🔗 Összevonási javaslatok · ↺ Személy-műveletek</td><td>ki kicsoda: fiókok összevonása személyekké, azonosítók</td></tr>
+  <tr><td><strong>4. Feltérképezés</strong></td><td>🕸 Kapcsolati háló · 👥 Csoportok · ⛓ Közös adatok · ⚖ Két személy összevetése · 🔥 Aktivitási térkép · 📈 Változások · 📞 Hívások · ↶ Visszavont üzenetek</td><td>ki kivel, mikor, mennyit</td></tr>
+  <tr><td><strong>5. Átvizsgálás</strong></td><td>🕑 Idővonal · 🔎 Keresés · 🏷 Kulcsszólisták · 🧾 Kinyert adatok · 🔤 Kifejezések időben · 📷 Képek metaadatai · 🖼 Hasonló képek</td><td>a tartalom átnézése</td></tr>
+  <tr><td><strong>6. Értékelés</strong></td><td>★ Megjelölt üzenetek · 📝 Jegyzetek · 🗓 Kronológia · ☑ Szövegek ellenőrzése</td><td>a lényeges üzenetek kiválasztása, megjegyzések, az események sorrendje, a gépi szövegek összevetése a fájllal</td></tr>
+  <tr><td><strong>7. Jelentés, átadás</strong></td><td>🧩 Jelentésszerkesztő · 📄 Jelentések</td><td>jelentések, exportok, átadási csomag</td></tr>
+  <tr><td><strong>Hitelesség, program</strong></td><td>🛡 Audit · ⚙ Beállítások · ❓ Súgó</td><td>az audit-napló, a tulajdonos és a biztonsági mentések, ez az útmutató</td></tr>
+</table>
+
+<h2 id="inditas">2. Indítás és az ügyek</h2>
+<h3>A program indítása</h3>
+<ul>
+  <li>Kattints duplán a <strong>Threadline</strong> parancsikonra (vagy a program mappájában a <code>Threadline.cmd</code> fájlra). A program saját ablakban nyílik meg.</li>
+  <li>Indításkor a <strong>legutóbb megnyitott ügy</strong> nyílik meg. Ha még nem volt ilyen, az <code>ugy.threadline</code>.</li>
+  <li>Egy ügyet egyszerre csak egy példány tartson nyitva. Az ablak bezárása leállítja a programot.</li>
+</ul>
+<h3>Új ügy</h3>
+<p>A címsor <span class="menu-path">＋ Új ügy</span> gombja (vagy az Ügyek oldalon ugyanez): add meg az <strong>ügyszámot</strong>,
+igény szerint egy leírást, <strong>a vizsgálatot készítő nevét</strong> és a <strong>szerepkörét</strong> (Vizsgáló / Elemző), valamint hogy hová kerüljön.
+A név és a szerepkör a most nyitott ügyből előre kitöltődik; a mappa neve az ügyszámból készül, és <code>.threadline</code> végződést kap. A <em>Létrehozás és megnyitás</em> után
+a program az új, üres ügyben folytatódik.</p>
+<h3>Az Ügyek oldal</h3>
+<p>A menü <span class="menu-path">📁 Ügyek</span> pontja vagy a címsor ügygombja (<span class="menu-path">📁 ügyszám ▾</span>):</p>
+<ul>
+  <li><strong>Ez az ügy:</strong> az ügyszám, a <strong>státusz</strong> (Folyamatban / Felfüggesztve / Lezárva), a leírás, a vizsgálatot készítő neve és szerepköre szerkeszthető. A változtatások az audit-naplóba kerülnek.</li>
+  <li><strong>A gépen megnyitott ügyek:</strong> státusszal, ügyszámmal, készítővel, üzenetszámmal, időszakkal és az utolsó megnyitással; státusz szerint szűrhető. A <em>Megnyitás</em> gomb vált a kiválasztott ügyre; a <em>Levétel a listáról</em> csak a listáról veszi le, az ügy mappája megmarad.</li>
+  <li><strong>Másik ügy megnyitása:</strong> írd be az ügymappa útvonalát, vagy válaszd ki a <em>Tallózás…</em> gombbal. Csak valódi Threadline-ügy nyitható meg.</li>
+</ul>
+<div class="tip"><strong>Folytatás bármikor.</strong> Egy ügy – lezárt is – bármikor újra megnyitható, és ott folytatható, ahol abbahagytad: a megnyitott fülek, az aktív fül és a jegyzetpiszkozat ügyenként megmarad. A nem folyamatban lévő ügynél a tartalom felett egy sáv jelzi a státuszt; a munka ettől folytatható.</div>
+<div class="tip"><strong>Hogyan vált?</strong> Megerősítés után a program az új üggyel új ablakot nyit, a régi magától bezárul. Egyszerre mindig egy ügy van nyitva.</div>
+
+<h2 id="kepernyo">3. A képernyő felépítése</h2>
+<table>
+  <tr><th style="width:26%">Terület</th><th>Mire való</th></tr>
+  <tr><td><strong>Címsor</strong></td><td>Az ügy gombja (ügyszám, státusz → Ügyek oldal), az <strong>＋ Új ügy</strong> gomb és a <strong>keresőmező</strong> (<kbd>Ctrl</kbd>+<kbd>K</kbd>): keresés az összes üzenetben.</td></tr>
+  <tr><td><strong>Menü</strong> (bal szél)</td><td>A program részei, a vizsgálat menete szerinti csoportokban (<a href="#menet">→ A menü csoportjai</a>). A <span class="menu-path">« Menü</span> gomb összecsukja (csak ikonok, a csoportokat vonal választja el), a <span class="menu-path">»</span> kinyitja (ikon + felirat). Az állapotot megjegyzi.</td></tr>
+  <tr><td><strong>Személylista</strong></td><td>Az ügy szereplői üzenetszámmal és időszakkal; névre kattintva megnyílik az idővonala. A jelölőnégyzetekkel több személy kijelölhető (közös idővonal, összevonás).</td></tr>
+  <tr><td><strong>Fülek és tartalom</strong></td><td>A megnyitott személyek és keresések fülként maradnak meg; középen az aktuális nézet.</td></tr>
+  <tr><td><strong>Jobb sáv – felül: Jegyzet</strong></td><td>Mindig kéznél lévő jegyzetszerkesztő (a személyről, a kijelölt üzenethez vagy általánosan). Összecsukható.</td></tr>
+  <tr><td><strong>Jobb sáv – alul: Az üzenet forrása</strong></td><td>A kijelölt üzenet minden adata: időpont, eredeti időbélyeg, forrásfájl, rekord, fájl-hash, mellékletek, reakciók, jegyzetek. A két rész külön görgethető.</td></tr>
+  <tr><td><strong>Állapotsor</strong></td><td>Források, személyek, üzenetek száma, adatbázis-séma, téma.</td></tr>
+</table>
+<p>A színtéma a <span class="menu-path">⚙ Beállítások</span> oldalon választható. Ez az útmutató a programban is megvan: <span class="menu-path">❓ Súgó</span>
+(onnan a rendszer böngészőjében is megnyitható, nyomtatáshoz).</p>
+
+<h2 id="import">4. Importálás</h2>
+<h3>A források ellenőrzése</h3>
+<p><span class="menu-path">🗂 Források</span>: a betöltött bizonyítékok listája. Az <em>Ellenőrzés</em> (vagy <em>Mind ellenőrzése</em>) újra
+kiszámolja a forrásfájl SHA-256 lenyomatát, és összeveti az importáláskor rögzítettel – így igazolható, hogy a bizonyíték azóta nem változott.
+Mappából importált forrásnál az üzenetek forrásfájljait ellenőrzi egyenként. Eredmény: <em>egyezik</em>, <em>MEGVÁLTOZOTT</em>,
+<em>nem található</em> (áthelyezték vagy törölték) vagy <em>részben ellenőrizhető</em>. A bizonyítékot csak olvassa; minden ellenőrzés az
+audit-naplóba kerül. Nagy fájlnál percekig is tarthat.</p>
+<p><strong>Új hely</strong> – ha a bizonyítékot áthelyezték vagy átnevezték (az ellenőrzés „nem található”-t ad): az <em>Új hely…</em>
+gombbal kiválasztható a fájl (mappa) új helye. A program kiszámolja az ujjlenyomatát, és csak akkor fogadja el, ha pontosan egyezik az
+importáláskor rögzítettel – másik fájl így nem kerülhet a helyére. Az új hely az audit-naplóba kerül; utána az ellenőrzés és a csoporttagok
+pótlása újra működik. A program a forrás helyét teljes (abszolút) útvonallal rögzíti, így az ügy bárhonnan megnyitva is megtalálja; a régebbi,
+relatív útvonallal rögzített forrásokat indításkor egyszer átalakítja (ha a fájlok megvannak), és ezt naplózza.</p>
+<p><strong>Eltávolítás az ügyből</strong> – csak tévedésből bekerült bizonyítékra (próbaexport, más ügy fájlja). Az <em>Eltávolítás…</em> előbb
+megmutatja, mit vinne el (üzenetek, beszélgetések, mellékletek, fiókok, névjegyek, és ha érinti: jegyzetek, jelölések, kronológia- és
+jelentésterv-hivatkozások), aztán az okot és a forrás számának beírását kéri. Előtte a program mentést készít; kikerül minden, amit a forrás hozott,
+és a csak belőle ismert személyek; ami más forrásból is ismert (személy, fiók), marad. A bizonyítékfájlt nem érinti, a művelet az okkal együtt az
+audit-naplóba kerül („Forrás eltávolítása az ügyből”), és a mentésből a korábbi állapot teljesen visszaállítható.</p>
+
+<h3>Támogatott források</h3>
+<table>
+  <tr><th style="width:26%">Forrás</th><th>Mit kell megadni</th></tr>
+  <tr><td>Facebook Messenger, Instagram</td><td>A Facebook / Instagram „Információid letöltése” JSON-exportja (ZIP vagy kibontott mappa; több részre bontott letöltés is), valamint a végpontig titkosított (E2EE) Messenger-export.</td></tr>
+  <tr><td>WhatsApp</td><td>A „Csevegés exportálása” szövegfájlja, általában ZIP-ben a médiával (iPhone, Android, magyar és angol nyelvű telefon).</td></tr>
+  <tr><td>Telegram</td><td>A Telegram Desktop „Export chat history” JSON-exportja (egy csevegés vagy a teljes export).</td></tr>
+  <tr><td>E-mail</td><td><code>.eml</code> és <code>.mbox</code> fájlok (Gmail Takeout, Thunderbird, Apple Mail), akár nagyon nagy postafiók is.</td></tr>
+  <tr><td>Névjegyek</td><td>vCard (<code>.vcf</code>) és Google Contacts CSV: nem hoz létre személyt, de segít a telefonszámok azonosításában és az összevonási javaslatokban.</td></tr>
+  <tr><td>Forenzikus tárolók</td><td>Jelszóval védett, több részre bontott ZIP-tárolók (pl. Oxygen-mentés) megnyitása – a jelszót a program kéri. A bennük lévő, fent felsorolt exportok beolvashatók; az alkalmazás-adatbázisok (pl. Viber) feldolgozása még nincs kész.</td></tr>
+</table>
+<h3>Lépések</h3>
+<ol class="steps">
+  <li>Menü: <span class="menu-path">⇪ Importálás</span>.</li>
+  <li>Válaszd ki a mentést a <em>Fájl(ok) kiválasztása…</em> vagy a <em>Mappa kiválasztása…</em> gombbal (vagy írd be az útvonalat).</li>
+  <li>A program megvizsgálja, és kiírja, mit ismert fel (pl. „Facebook Messenger · 120 fájl · 45 MB”). Ha jelszó kell, megjelenik a jelszómező; ha ezt a forrást már betöltötted, figyelmeztet.</li>
+  <li>A <em>Biztonsági mentés importálás előtt</em> alapból be van kapcsolva – hagyd így.</li>
+  <li>Indítsd el az importálást. Az előrehaladás élőben látszik (szakasz, beszélgetések, új üzenetek).</li>
+  <li>A végén az eredménykártya mutatja az új és a már meglévő üzeneteket, a fájlokat, a mentés helyét és a forrás személyeit (névre kattintva az idővonaluk nyílik meg).</li>
+</ol>
+<div class="tip"><strong>Ismételt import.</strong> Ugyanaz a fájl kétszer nem kerül be (SHA-256 alapján). Ha egy újabb export átfed egy korábbival, csak a hiányzó üzenetek kerülnek be, a már meglévő csevegőüzenetek pedig megkapják a korábban hiányzó fájljaikat.</div>
+<div class="warn"><strong>Időzóna.</strong> A program minden időpontot Europe/Budapest szerint mutat (mellette UTC-ben is). Ahol az export nem ad időzónát (WhatsApp, egyes e-mailek), ott a budapesti időt feltételezi, és ezt a forrásadatoknál jelzi is.</div>
+
+<h2 id="tulajdonos">5. A tulajdonos beállítása</h2>
+<p>A tulajdonos az, akinek a telefonjáról vagy fiókjából a mentés származik. A program ebből tudja, mi a <em>küldött</em> és mi a <em>kapott</em> üzenet, és kinek az idővonalára kerül egy beszélgetés.</p>
+<ul>
+  <li>A program a legtöbb exportból magától felismeri. Ha nem biztos benne, a tartalom tetején sárga sáv jelzi: <em>„A saját fiók nem ismerhető fel biztosan…”</em>.</li>
+  <li><span class="menu-path">⚙ Beállítások → Saját fiókok (tulajdonos)</span>: a jelöltek pontszámmal és indoklással. Több személy is tulajdonosnak jelölhető, ha ugyanannak az embernek több fiókja van.</li>
+  <li>A beállítás naplózott és visszavonható (<span class="menu-path">↺ Személy-műveletek</span>).</li>
+</ul>
+
+<h2 id="szemelyek">6. Személyek rendezése</h2>
+<p>Ugyanaz az ember a Messengerben, a WhatsAppban és e-mailben külön „személyként” jelenhet meg. Amíg ezek nincsenek összevonva, az idővonala hiányos.</p>
+<h3>Összevonási javaslatok</h3>
+<p><span class="menu-path">🔗 Összevonási javaslatok</span>: a program párokat javasol, indoklással. Semmi nem olvad össze magától.</p>
+<ul>
+  <li><strong>Erős:</strong> azonos telefonszám vagy e-mail-cím (fiókból, névjegyből vagy kézzel megadva).</li>
+  <li><strong>Azonos név:</strong> ugyanazok a szavak, ékezettől és sorrendtől függetlenül.</li>
+  <li><strong>Hasonló név:</strong> egy betű eltérés („Annamária” / „Anamária”), rövidebb alak („Kriszt” / „Krisztina”), -né alak (ez a házastárs is lehet!).</li>
+  <li><strong>Névrészlet:</strong> az egyik név része a másiknak.</li>
+</ul>
+<p>Az <em>Összevonás…</em> gomb egyesíti a párt; a <em>Nem ugyanaz</em> véglegesen elrejti.</p>
+<p><strong>Csoportok:</strong> ha egy személyhez több lehetséges párt is talált (jellemzően egy csak keresztnévvel mentett névjegy, pl.
+„Anna Anna”, és mindenki, akinek a nevében ott az „Anna”), ezek egy csoportban látszanak: felül a személy, alatta a jelöltek üzenetszámmal,
+időszakkal, és ha van, a <em>közös beszélgetések</em> számával (ha ketten ugyanabban a csoportos beszélgetésben írtak, az inkább két
+különböző ember). Döntés csoportonként: <em>Ez az: összevonás…</em> – a többi jelölt javaslata ekkor elvetődik; <em>Nem ugyanaz</em>
+egyenként; <em>Egyik sem</em> – a csoport összes javaslata egyszerre. Felül kiírja, hány javaslat hány döntést jelent. A csak név alapján,
+sok jelölttel kétértelmű csoportok a lista végén vannak. Az összevonó ablak alapból azt tartja meg, akinek több üzenete van (egyenlőnél a
+teljesebb nevet) – ez átállítható.</p>
+<h3>Kézi műveletek a személy fejlécében</h3>
+<ul>
+  <li><strong>Átnevezés</strong>; <strong>azonosítók</strong> (telefonszám, e-mail, felhasználónév) hozzáadása – ezek is javaslatokat adnak.</li>
+  <li><strong>Összevonás:</strong> a személylistában jelölj ki két személyt, majd <em>Összevonás…</em>.</li>
+  <li><strong>Szétválasztás / fiók áthelyezése:</strong> ha egy személy alá tévesen került egy fiók.</li>
+</ul>
+<div class="tip"><strong>Minden visszavonható.</strong> Az összevonás, szétválasztás, áthelyezés, átnevezés és a tulajdonos beállítása a <span class="menu-path">↺ Személy-műveletek</span> oldalon visszavonható, és mind naplózott.</div>
+
+<h2 id="attekintes">7. Áttekintés</h2>
+<p><span class="menu-path">🏠 Áttekintés</span> – a kezdőlap. Egy pillantásra: üzenetek, személyek, időszak, mellékletek (ebből hiányzó), hívások, források és csatornák;
+az üzenetek havi bontása; a legaktívabb kapcsolatok; a legutóbbi műveletek; a források listája.</p>
+<h3>Hol tart a vizsgálat</h3>
+<p>A számok alatti sáv a <a href="#menet">vizsgálat lépései</a> szerint (ugyanúgy, mint a menü csoportjai) mutatja, mi van kész és mi van hátra.
+Egy lépés vagy sor kattintásra megnyitja a hozzá tartozó oldalt.</p>
+<table>
+  <tr><th style="width:24%">Lépés</th><th>Amit mutat</th></tr>
+  <tr><td>1. Beolvasás</td><td>a források száma; mikor volt utoljára forrásellenőrzés; a hiányzó mellékletek</td></tr>
+  <tr><td>2. Feldolgozás</td><td>hány kép szövege és hány hangüzenet átirata készült el az összesből; a videók hangja (nem kötelező)</td></tr>
+  <tr><td>3. Személyek</td><td>be van-e állítva a tulajdonos; hány összevonási javaslat vár döntésre; az eddigi összevonások</td></tr>
+  <tr><td>4. Feltérképezés, 5. Átvizsgálás</td><td>darabszámok (személyek, hívások, kulcsszólisták, exportok) – ezeknél nincs „kész” állapot</td></tr>
+  <tr><td>6. Értékelés</td><td>megjelölt üzenetek, jegyzetek, kronológia-események; hány megjelölt üzenetben van még ellenőrizetlen gépi szöveg (kép szövege, hangüzenet átirata)</td></tr>
+  <tr><td>7. Jelentés, átadás</td><td>jelentések, átadási csomagok (a csomag elkészültével „kész”)</td></tr>
+  <tr><td>Hitelesség</td><td>ép-e az audit-napló lánca; mikor készült az utolsó biztonsági mentés</td></tr>
+</table>
+<p>A jelek: <strong>✓</strong> kész, <strong>◐</strong> folyamatban, <strong>!</strong> teendő (pl. döntésre váró javaslat, félbemaradt átírás),
+<strong>○</strong> még nincs. A program csak azt látja, ami az ügyben és az audit-naplóban rögzül; azt nem, hogy ki mit nézett meg – a
+„kész” jelzés tehát nem helyettesíti a vizsgáló saját ellenőrzését.</p>
+
+<h2 id="idovonal">8. Az idővonal</h2>
+<p>Egy személyre kattintva megnyílik az idővonala: az összes vele folytatott beszélgetés üzenetei egyetlen időrendben, csatornától függetlenül.
+A küldött üzenetek jobbra, a kapottak balra állnak; a buborék alján a csatorna és az időpont.</p>
+<h3>Szűrők és nézetek</h3>
+<ul>
+  <li><strong>Nézetek:</strong> <em>Idővonal</em> · <em>Média</em> (képek, videók, hangok, dokumentumok rácsban) · <em>Statisztika</em> (havonta, napszakok, válaszidő) · <em>Hívások</em> · <em>Jegyzetek</em> · <em>Adatlap</em>.</li>
+  <li><strong>Adatlap:</strong> egy helyen, amit az ügy a személyről tud – forgalom (tőle / neki, időszak, csatornák, évenként; négyszemközti és
+  csoportos beszélgetések), fiókjai, a csoportok, amelyekben írt vagy amelyeknek tagja (kattintásra megnyílik), a beszélgetéseiből kinyert adatok
+  fajtánként (a leggyakoribbak, a „Kié” névvel; jelölve, ha gépi szövegből is; és kiknél fordulnak elő ugyanezek az adatok), jellemző kifejezései (lásd lent), média és a hangüzenetek átiratának ellenőrzöttsége, visszavont
+  üzenetek, és a vizsgálat eddig (megjelölések, jegyzetek, kronológia). Minden rész a teljes oldalára visz.</li>
+  <li><strong>Csatornák:</strong> a csatornagombokkal szűkíthető (darabszámmal).</li>
+  <li><strong>Irány:</strong> mindkettő / csak kapott / csak küldött; <strong>Csak mellékletek</strong>; <strong>★ Csak megjelöltek</strong>.</li>
+  <li><strong>Ugrás:</strong> <em>Elejére</em>, <em>Végére</em> vagy egy adott dátumra.</li>
+  <li><strong>Jelentés ebből a nézetből:</strong> a beállított szűrőkkel készít jelentést (részlegesként jelölve).</li>
+</ul>
+<h3>Egy üzenet részletei</h3>
+<p>Kattints egy üzenetre: a jobb sáv alsó részén megjelenik a <strong>forrása</strong> – az időpont budapesti és UTC időben, az eredeti időbélyeg, a forrásfájl és
+a rekord, a fájl SHA-256 hash-e, a beszélgetés. E-mailnél a fejlécek, az <em>Eredeti formázás</em> (biztonságos, szkript nélküli nézet) és a <em>Levélváltás</em>.
+Itt látszanak a reakciók (ki, mivel, mikor), a mellékletek és a jegyzetek is.</p>
+<h3>Mellékletek</h3>
+<ul>
+  <li>A képek, videók, hangok előnézettel jelennek meg; kattintásra nagyítva, nyilakkal lapozhatóan. A PDF a programon belül nézhető.</li>
+  <li>A „hiányzó” jelölés azt jelenti: az export csak megemlíti a fájlt, de maga a fájl nincs benne.</li>
+  <li>Ha egy melléklet máshol is előfordul az ügyben, a részletek alatt ez áll: <em>„⧉ … még N helyen előfordul”</em> (lásd <a href="#azonos-fajlok">Azonos fájlok</a>).</li>
+</ul>
+
+<h2 id="kozos">9. Közös idővonal</h2>
+<p>Több személy (legfeljebb 6) üzenetei egy idővonalon: ki mikor kinek mit írt egy eseményről.</p>
+<ol class="steps">
+  <li>A személylistában jelöld be a személyeket a jelölőnégyzettel.</li>
+  <li>Kattints a <em>Közös idővonal (n)</em> gombra – új fül nyílik.</li>
+  <li>A buborékokon a beszélgetés neve is látszik. A szűrők, a média, a statisztika, a hívások és a jelentés ugyanúgy működnek.</li>
+</ol>
+
+<h2 id="kereses">10. Keresés</h2>
+<ul>
+  <li><kbd>Ctrl</kbd>+<kbd>K</kbd> vagy a címsor keresőmezője: keresés az összes üzenet szövegében. Az ékezet nem számít (<em>arvizturo</em> = <em>árvíztűrő</em>), több szó esetén mindegyiknek szerepelnie kell, idézőjelek között pontos kifejezés.</li>
+  <li>A találati oldalon szűrhetsz személyre, beszélgetésre, csatornára, irányra, időszakra, mellékletre; rendezhetsz relevancia vagy idő szerint.</li>
+  <li><strong>Mellékletek szövegében is (képek, hangüzenetek):</strong> bekapcsolva azokat az üzeneteket is megtalálja, amelyeknek egy képén
+  szerepel vagy egy hangüzenetében elhangzik a keresett szó (a <em>Szöveg a képeken</em> oldalon felismert szövegben, illetve a
+  <em>Hangüzenetek átirata</em> oldalon készült átiratban). Ilyenkor a találatok idő szerint rendeződnek.</li>
+  <li>Egy találatra kattintva megnyílik az üzenet helye az idővonalon.</li>
+</ul>
+
+<h2 id="kulcsszo">11. Kulcsszólisták</h2>
+<p><span class="menu-path">🏷 Kulcsszólisták</span>: elmentett kifejezések (pl. fenyegetés, pénz, drog), amelyeket a program az egész ügyben bármikor újra lefuttat.</p>
+<table>
+  <tr><th style="width:30%">Írásmód</th><th>Jelentése</th></tr>
+  <tr><td><code>fenyeget*</code></td><td>a szó bármilyen toldalékkal: fenyegetés, fenyegetett, fenyegetőzik…</td></tr>
+  <tr><td><code>pénz</code></td><td>csak a pontos szó (a „pénzt” nem)</td></tr>
+  <tr><td><code>nem fogod megúszni</code></td><td>kifejezés: a szavak ebben a sorrendben, egymás mellett</td></tr>
+  <tr><td><code># megjegyzés</code></td><td>megjegyzéssor, nem keresi</td></tr>
+</table>
+<ul>
+  <li>Soronként egy kifejezés; kis- és nagybetű, ékezet nem számít. Az üzenetek szövegében keres, és – ha már elkészültek – a képek szövegében (🔤 OCR) és a hangüzenetek átiratában (🎙) is. Az ilyen találat az üzenetnél jelenik meg, alatta a kép szövegével vagy az átirattal, „gépi felismerés” jelzéssel; a jelentésbe és a táblázatos exportba is így kerül („Hol található” oszlop).</li>
+  <li>Az eredmény kifejezésenként és személyenként számolva, a találatok időrendben, a talált szavak kiemelve; kifejezésre és személyre szűrhető.</li>
+  <li><strong>★ Mind megjelölése:</strong> a (szűrt) találatok megjelölése. <strong>Jelentés a találatokból…:</strong> kulcsszavas jelentés kiemelésekkel.</li>
+  <li>A listák létrehozása, módosítása és törlése a kifejezésekkel együtt naplózott.</li>
+  <li><strong>+ Kész lista:</strong> kész listák jellegzetes mintákra, mentés előtt átírhatók: <em>Kriptovaluta</em> (pénznemek, tőzsdék,
+  tárcák), <em>Csatornaváltás</em> (átterelés más alkalmazásra, másik számra, „ne itt”, „szóban”), <em>Nyomeltüntetés</em> (törlés,
+  titoktartás, képernyőképek, a hatóság emlegetése), <em>Találkozó-szervezés</em> (időpont, helyszín, odamenetel, helymegosztás).
+  Kiindulópontok, nem ítéletek: a találat elolvasandó üzenet.</li>
+</ul>
+
+<h2 id="elemzes">12. Elemző nézetek</h2>
+<h3 id="kapcsolati-halo">🕸 Kapcsolati háló</h3>
+<p>Középen a tulajdonos; minél többet levelezett valakivel, annál közelebb van, és annál vastagabb a vonaluk. A szaggatott ív két személy között azt jelenti,
+hogy ugyanabba a csoportos beszélgetésbe írtak. Egy személyre mutatva kiemelődnek a kapcsolatai és az adatlapja; kattintásra megnyílik az idővonala.
+A csúszkával állítható, hány személy látsszon. Az ábra alatt táblázat ugyanezekkel az adatokkal.
+<strong>Időszak:</strong> évenkénti gombokkal vagy dátumokkal szűkíthető – ekkor csak az időszak üzenetei számítanak (ki kivel tartotta
+akkor a kapcsolatot, kik írtak akkor ugyanabba a csoportba), így évről évre összevethető, hogyan változott a kapcsolati kör.</p>
+<h3 id="aktivitasi-terkep">🔥 Aktivitási térkép</h3>
+<p>Mikor írnak: az üzenetek a hét napjai × órák szerint (budapesti idő; hívások és rendszerüzenetek nélkül). Felül az egész ügy, alatta
+legfeljebb 6 kiválasztott személy kis térképe egymás mellett (a vele folytatott beszélgetések). Minden térkép a saját legforgalmasabb
+cellájához mérve színeződik, így a <em>ritmus</em> hasonlítható össze: ki ír éjjel, ki csak munkaidőben, kinek más a hétvégéje. Szűrhető
+irányra (csak kapott / csak küldött) és időszakra – két időszakot egymás után megnézve látszik, ha valakinek megváltozott a napi ritmusa.
+Térképenként kiírja a legforgalmasabb napot és órát, az éjszakai (0–6 óra) és a hétvégi arányt; rámutatva a cella pontos értéke látszik.
+A <em>Táblázat</em> nézet ugyanezt számokkal mutatja.</p>
+<h3 id="hasonlo-kepek">🖼 Hasonló képek</h3>
+<p>Ugyanaz a kép más fájlként – átméretezve, újratömörítve, kissé levágva –, például ha egy fotót több csatornán, több embernek
+továbbítottak. (A bájtra azonos fájlokat az <em>Azonos fájlok</em> oldal mutatja.) Első alkalommal az <em>Elemzés</em> gomb minden képből
+képi ujjlenyomatot számol (a program saját ablaka bontja ki a képet; sok ezer képnél ez perceket is igénybe vehet); ez az ügy
+<code>cache</code> mappájába kerül, és később csak az új képeket kell elemezni. A <em>küszöb</em> azt adja meg, hány bitben (64-ből) térhet
+el két ujjlenyomat: 8 az alapérték; kisebb szigorúbb, nagyobb engedékenyebb. A <em>Színre is hasonlítson</em> kapcsoló kizárja az azonos
+elrendezésű, de más színű képeket (kikapcsolva az átszínezett változatok is párt kapnak). A részletszegény képek (egyszínű, matrica) kimaradnak.
+Egy csoport megnézendő nyom, nem bizonyíték arra, hogy ugyanaz a kép.</p>
+<h3 id="szoveg-a-kepeken-ocr">🔤 Szöveg a képeken (OCR)</h3>
+<p>A képernyőképek, lefotózott iratok, átutalási visszaigazolások, képként továbbított beszélgetések szövegét a program felismeri, így ezek is
+kereshetők: ezen az oldalon (a képek a szövegükkel, a keresett szó kiemelve, alattuk ki és mikor küldte), a <em>Keresésben</em> a
+<em>képek szövegében is</em> jelölővel, és az üzenet részleteinél a kép alatt (<em>Felismert szöveg</em>, másolható).</p>
+<ul>
+  <li><strong>Felismerő:</strong> a Windows beépített szövegfelismerője (nem kell hozzá semmit telepíteni) vagy – ha telepítve van – a
+  Tesseract. A program magától megkeresi mindkettőt; ha közben telepítettél valamit, nyomd meg a <em>Felismerők újrakeresése</em> gombot.</li>
+  <li><strong>Nyelv:</strong> magyar szöveghez magyar nyelv kell. Ha a Windows magyar szövegfelismerője hiányzik, az oldal szól: ilyenkor az
+  ékezetek egy része hibás lesz (ő → ö, á → å, í → f). Telepítése: <span class="menu-path">Gépház → Idő és nyelv → Nyelv és régió</span>,
+  a magyar nyelvnél a nyelvi beállítások között. A Tesseracthoz a <code>hun</code> nyelvi adat kell.</li>
+  <li><strong>Felismerés:</strong> a gomb a még be nem olvasott képeket olvassa be, a háttérben (közben dolgozhatsz, megállítható; ami kész,
+  megmarad). Minden képfájlt egyszer olvas be, akárhány üzenetben szerepel. A 4 KB alatti képek (matricák, ikonok) alapból kimaradnak.
+  A <em>Mindet újra</em> a már beolvasottakat is újraolvassa – például a magyar nyelv telepítése után; az új eredmény a régi helyére kerül.</li>
+  <li><strong>Nyomon követhető:</strong> minden eredmény mellett megmarad, melyik felismerő, milyen verzió és nyelv készítette, és minden futás
+  bekerül az Audit naplóba.</li>
+</ul>
+<div class="tip"><strong>A kép a mérvadó.</strong> A gépi felismerés hibázhat: elírt ékezet, összetévesztett betű és szám (0 és O, 1 és l),
+ritkán kimaradó sor. A Windows felismerője az ékezeteket, a Tesseract a számokat olvasta jobban a próbákon. A találat ezért megnézendő kép,
+és ha egy szóra nincs találat, attól még szerepelhet egy képen.</div>
+<h3 id="hanguzenetek-atirata">🎙 Hangüzenetek átirata</h3>
+<p>A hangüzenetekben elhangzottakat a program leírja (beszédfelismerés), így ezek is kereshetők: ezen az oldalon (a felvétel lejátszóval, alatta
+az átirat időbélyegekkel, a keresett szó kiemelve, és hogy ki és mikor küldte), a <em>Keresésben</em> a <em>mellékletek szövegében is</em>
+jelölővel, az idővonalon a lejátszó alatt dőlt betűvel, és az üzenet részleteinél (<em>Átirat</em>, másolható). Az átirat egy mondatára
+kattintva a felvétel onnan szól.</p>
+<ul>
+  <li><strong>Modell:</strong> a felismerő (Whisper) a programmal együtt települ, a hozzá tartozó modell nem: azt egyszer kell letölteni az
+  oldal <em>Modellek</em> részén. Az ajánlott <em>large-v3-turbo</em> kb. 1,6 GB, jól ért magyarul. A letöltés az egyetlen alkalom, amikor a
+  program az internethez fordul, és csak a modellért; az ügy adatai nem mennek sehova, az átírás a gépen történik. Internet nélküli gépre a
+  modell mappáját egy másik gépről át lehet másolni az oldalon kiírt helyre (<code>%LOCALAPPDATA%\Threadline\models</code>).</li>
+  <li><strong>Nyelv:</strong> alapból magyar; a <em>felismeri magától</em> beállítás vegyes nyelvű ügyekhez való (rövid felvételnél
+  tévedhet a nyelvben, ezért magyar ügyben a magyar a jobb).</li>
+  <li><strong>Átírás:</strong> a gomb a még át nem írt felvételeket írja át, a háttérben (közben dolgozhatsz, megállítható; ami kész,
+  megmarad, és a következő indítás onnan folytatja). Minden felvételt egyszer ír át, akárhányszor továbbították. Videókártya nélkül
+  is működik, de időbe telik: egy átlagos gépen felvételenként kb. 10–15 másodperc (a rövideknél is, mert a felismerő 30 másodperces
+  szakaszokban dolgozik), vagyis 1 000 hangüzenet nagyjából 3–4 óra – érdemes este elindítani. Az oldal kiírja, mennyi van még hátra.
+  A <em>videók hangja is</em> a videók hangsávját is átírja (hosszú videóknál ez sokáig tart); a <em>Mindet újra</em> a már átírtakat
+  is újra átírja, például másik modellel.</li>
+  <li><strong>Nyomon követhető:</strong> minden átirat mellett megmarad, melyik modell, milyen verzió és nyelv készítette, és minden futás
+  bekerül az Audit naplóba.</li>
+</ul>
+<div class="tip"><strong>A felvétel a mérvadó.</strong> A gépi átírás téveszt: neveket, ritka szavakat, számokat hall félre, a halk vagy
+zajos részeket kihagyhatja, és csendre vagy zajra néha olyan mondatot is ír, ami el sem hangzott. A találat ezért meghallgatandó felvétel,
+idézni pedig csak a meghallgatott, ellenőrzött szöveget szabad.</div>
+<h3 id="a-kiolvasott-szovegek-ellenorzese-es-javitasa">✓ A kiolvasott szövegek ellenőrzése és javítása</h3>
+<p>A képek szövegét és a hangüzenetek átiratát a <span class="menu-path">🔤 Szöveg a képeken</span> és a
+<span class="menu-path">🎙 Hangüzenetek átirata</span> oldalon, valamint egy üzenet részleteinél (a melléklet alatt) lehet összevetni a fájllal:</p>
+<ul>
+  <li><strong>✓ Ellenőriztem, helyes:</strong> meghallgattad / megnézted, a gépi szöveg helyes.</li>
+  <li><strong>✎ Javítás:</strong> a helyes szöveg beírása (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>: mentés). Ettől kezdve a keresés, a kulcsszólisták,
+  a kinyert adatok és a jelentések a javított szöveget használják. A gépi szöveg megmarad, és a <em>Vissza a gépi szövegre</em> bármikor
+  visszaállítja.</li>
+  <li><strong>Jelzés:</strong> ⚙ gépi, nem ellenőrzött · ✓ ellenőrzött · ✎ javított, a vizsgáló nevével és az időponttal (a név az ügyadatokból).
+  Az idővonalon a hangüzenet átirata előtt is ott a ✓ vagy ✎ jel.</li>
+  <li><strong>Előzmények:</strong> minden lépés megmarad (mi volt előtte, mi lett utána, ki és mikor), és bekerül az Audit naplóba.</li>
+  <li><strong>Szűrés:</strong> mindkét oldalon az <em>Ellenőrzés</em> választó: nem ellenőrzött / ellenőrzött / javított.</li>
+  <li><strong>Újrafuttatás:</strong> ha a felismerést újra lefuttatod, a javítás megmarad; az „ellenőrzött” jelzés csak akkor, ha a gépi szöveg
+  nem változott (ha változott, azt még senki nem nézte meg).</li>
+  <li><strong>☑ Szövegek ellenőrzése</strong> (menü: 6. Értékelés): munkalista, amely sorra veszi az ellenőrizetlen szövegeket az üzenetek
+  időrendjében – a <em>megjelölt üzenetekét</em>, <em>egy kulcsszólista találataiét</em> vagy <em>az egész ügyét</em>. Egyszerre egy látszik:
+  az üzenet (feladó, időpont, szöveg), a lejátszó vagy a kép, alatta a gépi szöveg. Billentyűk: <kbd>Szóköz</kbd> lejátszás / szünet,
+  <kbd>Enter</kbd> helyes → következő, <kbd>E</kbd> javítás (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> mentés → következő), <kbd>→</kbd> kihagyás,
+  <kbd>←</kbd> vissza. Felül a haladás (ellenőrizve / összes). Egy továbbított fájl csak egyszer kerül sorra. A „Hol tart a vizsgálat” sáv
+  „Ellenőrizetlen gépi szöveg” sora ide visz.</li>
+  <li><strong>A jelentésben</strong> minden hangüzenet átirata ott van a melléklet alatt, a kép szövege pedig akkor, ha kulcsszó található benne,
+  vagy ellenőrizted, javítottad. Mellette mindig ott áll, mi az: „gépi …, nem ellenőrzött – a fájl a mérvadó”, „a fájllal összevetve, helyes”
+  vagy „a vizsgáló javította” (ilyenkor a gépi szöveg is).</li>
+</ul>
+<h3 id="valtozasok">📈 Változások</h3>
+<p>Hol változott meg feltűnően a kommunikáció valakivel:</p>
+<ul>
+  <li><strong>Elhallgatás:</strong> legalább 30 nap csend egy forgalmas időszak után (az előtte lévő 30 napban legalább 50 üzenet) – vagy ha a beszélgetés végleg abbamaradt.</li>
+  <li><strong>Megugrás:</strong> egy hét legalább 50 üzenettel, ami a személy szokásos hetének legalább ötszöröse.</li>
+  <li><strong>🌙 Éjszakai aktivitás:</strong> egy hét legalább 20 üzenettel éjjel 0 és 6 óra között, ami a személy szokásos éjszakai forgalmának legalább négyszerese.</li>
+  <li><strong>⇄ Csatornaváltás:</strong> a beszélgetés új csatornán folytatódik (pl. Messenger után Telegram). <em>Átköltözés</em>, ha közben a régi
+  csatornák elcsendesednek, különben <em>új csatorna a régi mellett</em>. Csak akkor látszik, ha a két fiók egy személyhez tartozik (a Személyeknél
+  összevonva).
+</ul>
+<p>A küszöbök állíthatók. Minden eseménynél heti oszlopdiagram, és <em>Megnyitás az idővonalon</em>. A program nem ítél – azt mutatja, hol érdemes megnézni.</p>
+<h3 id="hivasok">📞 Hívások</h3>
+<p>A hívások összesítése (ki kezdeményezte, fogadott / nem fogadott, beszélgetési idő), havi bontás, személyenként táblázat és időrendi lista szűrőkkel.
+Személyre szűkítve a személy idővonalának <em>Hívások</em> fülén is.</p>
+<h3 id="csoportok">👥 Csoportok</h3>
+<p>A csoportos beszélgetések listája: üzenetszám, hány tag írt benne, mennyit írt a tulajdonos (ha semmit, „nem ír” – csak olvassa),
+időszak; kereshető a csoport nevére, rendezhető (legtöbb üzenet / legtöbb tag / legutóbb aktív), és szűrhető azokra, ahol a tulajdonos nem
+ír. Egy sorra kattintva: havi bontás és a tagok, ki mennyit és mikor írt (a nevükre kattintva a saját idővonaluk). <em>A beszélgetés
+megnyitása</em> a csoportot saját fülön, idővonalként nyitja meg (Idővonal, Média, Statisztika; a fejlécben a tagok). Tagok: akik írtak a
+csoportba, és akiket a Messenger-export tagként felsorol – ők akkor is, ha soha nem írtak („nem írt (csak tag)”); e-mailnél a címzettek.
+A felsorolt nevet a program az ügy személyeihez köti (a beszélgetésben használt név, majd ugyanannak a platformnak a fiókjai alapján);
+ha nincs ilyen nevű személy, a név magában áll.</p>
+<p><strong>Tagok pótlása:</strong> a korábban importált Messenger-exportoknál a taglista még nem került be. Ilyenkor az oldal tetején
+megjelenik a <em>Tagok pótlása a forrásfájlokból</em> gomb: a program újraolvassa az ügy Messenger-forrásait (az importáláskori helyükön),
+és csak a tagok neveit veszi fel – üzenet, személy, fiók nem keletkezik és nem változik; újra lefuttatva semmit nem ad hozzá. Ha egy forrásfájl
+már nincs a régi helyén, vagy azóta megváltozott (az ujjlenyomata más), azt kihagyja és kiírja. Forrásonként egy bejegyzés kerül az Audit
+naplóba („Csoporttagok pótlása”).</p>
+<h3 id="kozos-adatok">⛓ Közös adatok</h3>
+<p>Az a telefonszám, e-mail-cím, bankszámlaszám, IBAN vagy kriptocím, amely <em>egynél több személy</em> beszélgetéseiben előfordul – olyan
+kapcsolat, amely a névjegyekből nem látszik (például ugyanazt a számlaszámot két, egymást nem ismerő személy is megkapja). A <em>Kinyert adatok</em>
+eredményére épül, ugyanazokkal az ellenőrzésekkel. Kinek a beszélgetése: négyszemközti beszélgetésben a másik félé, csoportban azé, aki az üzenetet
+írta; a tulajdonos nem számít külön személynek (amit ő írt, az valakinek a beszélgetésében van).</p>
+<ul>
+  <li><strong>Kik osztoznak a legtöbb adaton:</strong> személypárok a közös adatok száma szerint, fajtánként. <em>Csak ezek</em>: a lista a pár
+  közös adataira szűkül.</li>
+  <li><strong>Az adatok:</strong> adatonként a személyek abban a sorrendben, ahogy először előfordult náluk – hány üzenetben, ebből hányat írt ő maga,
+  mikor először és utoljára. Egy sorra kattintva az előfordulások, megnyitás az idővonalon, megjelölés.</li>
+  <li>A webcímek alapból kimaradnak (közismert oldalak töltenék meg a listát); a <em>webcímek is</em> jelölővel bekapcsolhatók.</li>
+  <li>A személy <em>Adatlapján</em> a „Kinyert adatok” alatt: kiknél fordulnak elő ugyanezek az adatok, és hány.</li>
+</ul>
+<h3 id="jellemzo-kifejezesek">Jellemző kifejezések</h3>
+<p>Szavak, amelyeket valaki (vagy egy csoport) az ügy többi részénél <strong>feltűnően gyakrabban</strong> ír – a témák gyors képe, és kiugranak
+a szleng- vagy fedőszavak, becenevek. A személy <em>Adatlapján</em> (a saját üzeneteiből), egy <em>csoport</em> kártyáján (a csoport összes
+üzenetéből) és a <em>Két személy összevetésénél</em> (közös szóhasználat) látszik. Egy szóra kattintva: ki írja még, hányszor, mikor, és
+<em>Keresés</em> az egész ügyben.</p>
+<ul>
+  <li>Szó: legalább három betű; a töltelékszavak (és, hogy, nem, szia, oké…), a rendszerszövegek („csatlakozott a videohíváshoz”, „üzenet
+  visszavonva”) és a webcímek kimaradnak. Csak az legalább háromszor, legalább két üzenetben előforduló szó számít.</li>
+  <li>A „feltűnően gyakrabban” statisztikai összevetés az ügy többi részével (súlyozott log-esélyhányados): egy kétszer látott szó nem
+  előzheti meg az ötvenszer látottat. A lista nyom, amely felé érdemes olvasni – nem megállapítás.</li>
+  <li>A jelentésszerkesztőben a személy adatlapja és az összevetés a jellemző, illetve a közös kifejezésekkel kerül a jelentésbe.</li>
+</ul>
+<h3 id="kifejezesek-idoben">🔤 Kifejezések időben</h3>
+<p>Mikor bukkan fel egy szó, és hogyan terjed – egy új becenév, fedőszó, egy új téma (cég, hely, hatóság) időben is látszik.</p>
+<ul>
+  <li><strong>Egy szó útja:</strong> írd be a szót (vagy egy jellemző kifejezésnél <em>📈 A szó útja időben</em>): havi oszlopdiagram, a legtöbbet
+  használó hat személy színnel, a többiek szürkével (egérrel egy hónap fölé állva a számok); alatta <em>Ahogy terjedt</em>: ki írta le először, és
+  ki mikor utána, hányszor – az első előfordulás egy kattintással megnyílik.</li>
+  <li><strong>Új, terjedő kifejezések:</strong> szavak, amelyek az ügy első 60 napja után jelentek meg, és <em>átvették</em> őket: olyan személyek
+  kezdték használni, akik előtte már sokat írtak, és akkori szóhasználatuk szerint legalább háromszor leírták volna, ha már a szavuk lett volna.
+  Így kimaradnak azok a köznapi szavak, amelyek csak azért tűnnek újnak, mert a használóik később kerültek az ügybe. Ki írta először, mikor,
+  hányan vették át. Egy sorra kattintva a szó útja.</li>
+</ul>
+<h3 id="ket-szemely-osszevetese">⚖ Két személy összevetése</h3>
+<p>Két személy egymás mellett. A mentés a tulajdonosé, így két másik személy itt közvetlenül nem levelez egymással; ami összekötheti őket:</p>
+<ul>
+  <li><strong>Forgalom:</strong> üzenetek, ebből tőlük, aktív napok, időszak, csatornák, megjelöltek – és egy diagram a két személy havi
+  üzenetszámáról (egérrel egy hónap fölé állva mindkét szám látszik); hány napon voltak <em>mindketten</em> aktívak.</li>
+  <li><strong>Közös csoportok:</strong> ahol mindketten írtak, vagy a taglista szerint tagok; ki mennyit írt, és hányszor írt az egyik
+  10 percen belül közvetlenül a másik után (a csoport következő üzenete) – egymásra reagálás.</li>
+  <li><strong>Közös adatok:</strong> telefonszám, cím, számla, amely mindkettejük beszélgetéseiben előfordul, ki mikor először.</li>
+  <li><strong>Említések:</strong> az egyik teljes neve (ragozva is: „Próba Bélát”, „Teszt Annával”) vagy ismert telefonszáma, e-mail-címe a
+  másik beszélgetéseiben – kattintásra megnyílik az üzenet. Keresztnévre, becenévre nem keres (mindenki mást is megtalálna).</li>
+  <li><strong>Közös szóhasználat:</strong> szavak, amelyeket ők ketten az ügy többi részénél feltűnően gyakrabban írnak, és mindketten legalább
+  kétszer – közös téma, becenév, fedőszó.</li>
+  <li><strong>Közös kronológia-események.</strong></li>
+</ul>
+<p>Indítás: a személylistában két személyt kijelölve az <em>Összevetés</em> gombbal, a személy adatlapján az „Ugyanezek az adatok másoknál is” listából
+(⚖ összevetés), a <em>Közös adatok</em> párjainál, vagy itt a két választóval. Innen <em>Közös idővonal</em> nyitható, és <em>+ Az összevetés a
+jelentésbe</em> a jelentésszerkesztő Kijelölt anyagába teszi (a jelentésben összesítő táblázat és az említések).</p>
+<h3 id="visszavont-uzenetek">↶ Visszavont üzenetek</h3>
+<p>A Messenger a visszavont üzenetnek, a WhatsApp a törölt üzenetnek csak a <em>nyomát</em> hagyja az exportban, a szövegét nem – azt, hogy ki,
+mikor és melyik beszélgetésben vont vissza üzenetet. Ez maga is támpont. Az oldalon: hány üzenetet vont vissza a tulajdonos és hányat mások;
+havi bontás; személyenként (a személyre kattintva csak az övéi); <strong>hullámok</strong> – legalább 3 visszavonás ugyanabban a
+beszélgetésben, legfeljebb 10 perces közökkel (a legnagyobbak elöl; kattintásra az idővonal ott nyílik); végül a lista, a legújabb elöl. Minden
+sornál az <em>Előtte / utána</em> megmutatja, milyen üzenetek közé esik a visszavonás. A <em>★ Mind megjelölése</em> a szűrt
+visszavonásokat jelöli meg (így jelentésbe tehetők). Hogy ki vonta vissza: a küldő neve alapján, a beszélgetés többi üzenetéhez igazítva.</p>
+<h3 id="azonos-fajlok">⧉ Azonos fájlok</h3>
+<p>Ugyanaz a fájl (azonos SHA-256) több üzenetben – például egy továbbított kép. Csoportonként: hány helyen, hány beszélgetésben, hány személynél,
+és a legkorábbi előfordulás (ki küldte először). Alapból a matricák és ikonok (10 KB alatt) rejtve vannak.</p>
+<h3 id="kinyert-adatok">🧾 Kinyert adatok</h3>
+<p>Az ügy összes üzenetének szövegéből, valamint a képek szövegéből és a hangüzenetek átiratából kigyűjtött adatok: telefonszámok, e-mail- és webcímek, IBAN- és magyar bankszámlaszámok, kriptocímek. A telefonszámok egységes alakban szerepelnek, így a „06 30 123 4567” és a „+36 30 123 4567” egy sor. A számlaszámot és az
+IBAN-t csak érvényes ellenőrzőszámmal veszi fel; a dátumokat, összegeket és rövid számokat nem tekinti telefonszámnak. A <em>Kié</em> oszlop
+mutatja, ha az ügy tudja, kié a szám vagy a cím (fiók, kézzel megadott azonosító, névjegyzék). Egy sorra kattintva megjelennek az üzenetek,
+amelyekben előfordul (a találat kiemelve): innen az üzenet megnyitható az idővonalon, és egyenként vagy egyszerre megjelölhető.
+<strong>Kriptocímek:</strong> pénznem szerint is szűrhetők – Bitcoin, Ethereum / EVM (ugyanaz a cím az USDT ERC-20-hoz, BNB Chainhez,
+Polygonhoz), Tron (gyakran USDT TRC-20), Litecoin, Dogecoin, XRP, Monero, Solana. Minden címet a pénzneme szabálya szerint ellenőriz
+(ellenőrzőösszeg, hossz), így a véletlen betűsorokat nem veszi fel; Solana-címet csak akkor, ha az üzenetben a „solana” vagy „sol” szó is
+szerepel. A kriptós <em>szavakra</em> (tőzsdék, tárcák, „seed”, „privát kulcs”…) a <span class="menu-path">🏷 Kulcsszólisták → + Kész lista → Kriptovaluta</span>
+kész listát ad, amely mentés előtt átírható.
+A felismerés szabályokon alapul – ami nem a szokásos formában van leírva (pl. betűvel írt szám), az kimaradhat.
+<strong>Képről, hangból:</strong> ami csak egy kép szövegében vagy egy hangüzenet átiratában szerepel, azt 🖼 „képen” vagy 🎙 „hangüzenetben” jelzés mutatja, az előfordulásnál a fájl nevével. Ez gépileg kiolvasott szöveg, egy-egy jegyben tévedhet: a számlaszámnál, az IBAN-nál és a kriptocímnél az ellenőrzőszám a hibásat kiszűri, a telefonszámnál nincs ilyen ellenőrzés – ott nézd meg a képet, hallgasd meg a felvételt.</p>
+<h3 id="kepek-metaadatai">📷 Képek metaadatai</h3>
+<p>A képekbe a telefon vagy a fényképezőgép beírhatja, <strong>mikor</strong> és <strong>mivel</strong> készültek (gyártó, típus, néha
+sorozatszám, szoftver), és <strong>hol</strong> (GPS). Ez az oldal az ügy összes képéből kigyűjti ezeket, és összeveti azzal, mikor küldték el
+a képet („20 perccel a küldés előtt”). Szűrők: <em>Helyadattal</em>; <em>Később készült, mint elküldték</em> (a dátumot átírták, vagy rossz volt
+a készülék órája); <em>Régebbi kép (30+ nap)</em>; <em>Szerkesztőprogrammal</em> (szoftver van, készülék nincs). A készülékekre kattintva
+csak az adott készülék képei látszanak. Egy képre kattintva megnyílik az üzenet; az üzenet részleteinél a mellékletek alatt is ott vannak a
+kép metaadatai.</p>
+<ul>
+  <li>A Messenger és a WhatsApp küldéskor szinte mindig törli a metaadatokat – ha nincs, az nem jelent semmit. Telegramon fájlként küldött
+  képben, e-mail-mellékletben, telefonmentésben gyakran megmaradnak.</li>
+  <li>Ha a kép nem tartalmaz időzónát, a program magyar időként olvassa (<em>időzóna nélkül</em> jelzéssel) – külföldön készült képnél ez
+  órákkal eltérhet. A GPS-idő mindig UTC.</li>
+  <li>A koordinátát a program nem küldi térképszolgáltatásnak (offline marad); a <em>Másolás</em> gombbal vágólapra tehető.</li>
+</ul>
+<h3 id="statisztika">Statisztika</h3>
+<p>A személy idővonalán: aktív napok, havi bontás, a hét napjai és napszakok, medián válaszidő mindkét irányba – mindig az aktuális szűrők szerint.</p>
+
+<h2 id="jeloles">13. Megjelölés</h2>
+<p>A lényeges üzenetek megjelölése – személytől függetlenül, az egész ügyben.</p>
+<ul>
+  <li>Az idővonalon a buborék mellé mutatva megjelenik a <strong>☆</strong>; rákattintva <strong>★</strong> lesz. Vagy: jelöld ki az üzenetet, és nyomd meg az <kbd>M</kbd> billentyűt. A részletek tetején is van <em>☆ Megjelölés</em> gomb.</li>
+  <li><span class="menu-path">★ Megjelölt üzenetek</span>: az összes megjelölt időrendben, személyenkénti darabszámmal; innen készül a <em>Jelentés a megjelöltekből…</em>.</li>
+  <li><kbd>N</kbd> / <kbd>Shift</kbd>+<kbd>N</kbd>: ugrás a következő / előző megjelölt üzenetre az idővonalon.</li>
+  <li>A jelölés a vizsgáló munkája, nem a bizonyíték része; minden jelölés és levétel naplózott.</li>
+</ul>
+
+<h2 id="jegyzet">14. Jegyzetek</h2>
+<h3>Írás</h3>
+<ul>
+  <li>A jobb sáv tetején: válaszd ki, mihez tartozik – <em>Személy</em>, <em>Üzenet</em> (a kijelölt üzenet) vagy <em>Általános</em> (az ügyhöz) –, írd meg, és <kbd>Ctrl</kbd>+<kbd>Enter</kbd> vagy <em>Mentés</em>.</li>
+  <li>Egy kijelölt üzenetnél a <kbd>J</kbd> billentyű azonnal a jegyzetmezőbe visz, az üzenethez.</li>
+  <li>A meg nem mentett piszkozat megmarad akkor is, ha közben másik üzenetre vagy személyre lépsz.</li>
+</ul>
+<h3>Hivatkozás üzenetre, címkék, webcímek</h3>
+<ul>
+  <li><strong>Hivatkozás:</strong> jelölj ki egy üzenetet az idővonalon, majd a jegyzetben <kbd>Ctrl</kbd>+<kbd>L</kbd> (vagy <em>🔗 Kijelölt üzenet</em>). Pl.: „Itt azt mondta: 🔗 …”. A hivatkozásra kattintva az idővonal az üzenetnél nyílik meg – akár másik személynél.</li>
+  <li><strong>Címke:</strong> írj a szövegbe <code>#szót</code> (pl. <code>#fenyegetés</code>). A címkére kattintva a Jegyzetek oldal arra szűr.</li>
+  <li><strong>Webcím:</strong> a <code>https://…</code> címek kattinthatók (a rendszer böngészőjében nyílnak).</li>
+</ul>
+<h3>A Jegyzetek oldal</h3>
+<p><span class="menu-path">📝 Jegyzetek</span>: az ügy összes jegyzete. Ékezetfüggetlen keresés, szűrés fajtára (személyről / üzenethez / általános) és címkére.</p>
+<div class="tip"><strong>Nem írható át nyomtalanul.</strong> Minden mentés és törlés külön változat; az <em>Előzmények</em> minden változatot megmutat. A jelentésben a jegyzet sárga, szaggatott keretben, „Vizsgálói jegyzet – nem a bizonyíték része” jelöléssel szerepel.</div>
+
+<h2 id="kronologia">15. Kronológia</h2>
+<p><span class="menu-path">🗓 Kronológia</span>: a vizsgálat eseménysora – mi történt, mikor, kik érintettek, és mely üzenetek támasztják alá.
+A kronológia a vizsgáló összeállítása, nem a bizonyíték része; a hozzá kötött üzenetek viszont a bizonyítékból származnak, változtatás nélkül.</p>
+<ol class="steps">
+  <li>Jelöld ki az üzenetet az idővonalon, és a jobb oldali részleteknél kattints a <em>＋ Kronológiába</em> gombra – vagy a Kronológia
+  oldalon az <em>＋ Új esemény</em> gombra.</li>
+  <li>Add meg, <strong>mikor</strong> történt, és milyen pontosan tudható: <em>időponttal</em>, <em>napra</em>, <em>hónapra</em> vagy
+  <em>körülbelül</em> („kb.”). Ha időszakról van szó, a végét is.</li>
+  <li>Írj rövid <strong>megnevezést</strong> és, ha kell, <strong>kategóriát</strong> (pl. Találkozó, Pénzmozgás, Fenyegetés) és
+  <strong>leírást</strong> (a megállapításod, és mire alapozod).</li>
+  <li><strong>Alátámasztó üzenetek:</strong> a szerkesztőben a <em>＋ A kijelölt üzenet</em> gombbal továbbiakat köthetsz hozzá. Az üzenetek
+  személyei maguktól érintettek; aki üzenet nélkül is érintett, azt a <em>További érintettek</em> résznél add meg.</li>
+</ol>
+<ul>
+  <li>Az események időrendben, évenként tagolva jelennek meg; kategóriára és személyre szűrhetők. Egy üzenetre kattintva megnyílik az idővonalon.</li>
+  <li>Minden mentés külön <strong>változat</strong>ként megmarad (<em>Változatok</em>), a törlés csak elrejt; minden módosítás az audit-naplóba kerül.</li>
+  <li><strong>Jelentés a kronológiából:</strong> önálló HTML-jelentés az eseményekkel időrendben, mindegyik alatt az alátámasztó üzenetek
+  teljes szövegével és forrásadataival; a vizsgálói megállapítás sárga keretben, külön jelölve. A Jelentések között szerepel, ellenőrizhető
+  és átadási csomagba tehető. A <em>⤓ Táblázat</em> gomb Excelbe/CSV-be adja ki.</li>
+  <li>Egy üzenet részleteinél látszik, mely eseményekhez tartozik.</li>
+</ul>
+
+<h2 id="jelentes">16. Jelentések</h2>
+<p>A jelentés önálló, offline HTML-fájl, szkript nélkül, nyomtatható. Az összefoglalójában szerepel az ügyszám és a vizsgálatot készítő a szerepkörével
+– pl. „A vizsgálatot készítő: Név (Vizsgáló)” –, ahogy az <span class="menu-path">📁 Ügyek → Ez az ügy</span> alatt meg van adva. Minden üzenetnél ott a forrás, az eredeti időbélyeg és a fájl hash-e; a mellékleteknél a SHA-256
+(a képek, hangok, videók alapból beágyazva). Tartalmaz összefoglalót, statisztikát (havonta, napszakok, beszélgetések, hívások, fájlok), azonosítókat, a felhasznált forrásokat és az ügy állapotát.</p>
+<table>
+  <tr><th style="width:30%">Fajta</th><th>Honnan indítható</th></tr>
+  <tr><td>Egy személy idővonala</td><td>A személy fejlécében <em>Jelentés készítése</em>, vagy a szűrősávon <em>Jelentés ebből a nézetből</em> (időszakkal, szűrőkkel).</td></tr>
+  <tr><td>Közös idővonal</td><td>A közös idővonal fülén <em>Jelentés ebből a nézetből</em>.</td></tr>
+  <tr><td>Megjelölt üzenetek</td><td><span class="menu-path">★ Megjelölt üzenetek → Jelentés a megjelöltekből…</span></td></tr>
+  <tr><td>Kulcsszavas</td><td><span class="menu-path">🏷 Kulcsszólisták → Jelentés a találatokból…</span> (a talált szavak kiemelve)</td></tr>
+  <tr><td>Összefoglaló jelentés</td><td><span class="menu-path">🧩 Jelentésszerkesztő</span> – lásd alább</td></tr>
+</table>
+<ul>
+  <li>Ha a jelentés szűrt (csatorna, irány, megjelöltek, kulcsszavak), a fejléce pirossal <strong>RÉSZLEGES JELENTÉS</strong>-ként jelzi, és kiírja, hány üzenetből hány szerepel.</li>
+  <li>A jelentés hash-e az audit-naplóba kerül. <span class="menu-path">📄 Jelentések</span>: lista, <em>Letöltés</em>, <em>Ellenőrzés</em> (egyezik-e a fájl a készítéskor rögzítettel).</li>
+  <li>A vizsgálói jegyzetek bekerülhetnek (külön jelölve), vagy kihagyhatók.</li>
+</ul>
+
+<h3 id="jelentesszerkeszto-osszefoglalo-jelentes">🧩 Jelentésszerkesztő – összefoglaló jelentés</h3>
+<p>Egy nagy jelentés az egész ügyről, fejezetekből. Új jelentés az <strong>alapsémával</strong> indul; a program fejezetei elkészítéskor maguktól
+töltődnek ki az ügy adataiból:</p>
+<ol>
+  <li><strong>Címlap</strong> (szervezet, cím, ügy, ügyszám, készítő, időpont) és <strong>Tartalom</strong>;</li>
+  <li><strong>Az ügy</strong> – ügyadatok és terjedelem (üzenetek, időszak, személyek, beszélgetések, mellékletek, források);</li>
+  <li><strong>Felhasznált források</strong> – típus, útvonal, üzenetszám, SHA-256, importálás ideje, az utolsó újraellenőrzés eredménye;</li>
+  <li><strong>A feldolgozás menete</strong> – folyamatábra a vizsgálat lépéseiről (1. Beolvasás … 7. Jelentés, Hitelesség) az állapotukkal
+  (kész / folyamatban / hátravan), a lépések részletei, és a munka az audit-napló szerint (műveletenként hányszor, először, utoljára);</li>
+  <li><strong>Statisztikák</strong> – üzenetek havonta (diagram és táblázat), csatornák, aktív napok, válaszidők, a hét napjai, napszakok, beszélgetések, hívások, fájlok;</li>
+  <li><strong>A legfontosabb személyek</strong>, <strong>Csoportos beszélgetések</strong>, <strong>Közös adatok</strong> (a legtöbb adaton osztozó párok is),
+  <strong>Kommunikációs változások</strong> (a 30 legjelentősebb elhallgatás, megugrás, éjszakai hét, csatornaváltás);</li>
+  <li><strong>Kijelölt anyag</strong> – amit a program bármely részén a <strong>+ Jelentésbe</strong> gombbal adtál hozzá (lásd alább);</li>
+  <li><strong>Megjelölt üzenetek</strong> (teljes forrásadatokkal, jegyzetekkel), <strong>Kronológia</strong>, <strong>Vizsgálói jegyzetek</strong> (alapból ki);</li>
+  <li><strong>Összegzés</strong> – a te szöveged; üresen kimarad – és <strong>A jelentés hitelessége</strong>.</li>
+</ol>
+<ul>
+  <li><strong>Szerkesztés:</strong> minden fejezet ki- és bekapcsolható (jelölőnégyzet), a ↑ ↓ nyilakkal átrendezhető, és a <em>+ saját szöveg</em>
+  linkkel szöveg írható az elejére (értékelés, megállapítás – a jelentésben „A vizsgáló szövege” jelöléssel). <em>+ Saját fejezet</em>: cím és szöveg,
+  bárhová rendezhető. A szöveg a mezőből kilépve mentődik.</li>
+  <li><strong>Ábrák a jelentésbe:</strong> az <em>Ábra a jelentésbe</em> gomb a hőtérképeknél (Aktivitási térkép, a személy, a közös idővonal
+  és a csoport Statisztika fülén), a havi diagramoknál (Áttekintés, Statisztika, csoportkártya), a Kapcsolati hálónál, a két személy
+  összevetésénél és egy szó útjánál. Az ábra nem képernyőkép: a program a jelentés készítésekor <em>újra megrajzolja az ügy adataiból</em>,
+  pontosan azokkal a beállításokkal (személy, beszélgetés, csatorna, irány, csak megjelöltek, időszak), amelyekkel kijelölted – így
+  nyomtatható, ellenőrizhető, és a képaláírás kiírja, mit mutat.</li>
+  <li><strong>Sok elem egyszerre:</strong> <em>A betöltött / szűkített találatok a jelentésbe</em> (Keresés), <em>A találatok a jelentésbe</em>
+  (Kulcsszólisták, egyszerre legfeljebb 1000), <em>Mind / A szűrt jegyzetek a jelentésbe</em> (Jegyzetek), <em>Mind / A szűrt események a
+  jelentésbe</em> (Kronológia), <em>Mind a jelentésbe</em> (Megjelölt üzenetek); soronként egy „+” a Hívások, a Visszavont üzenetek és a Kinyert
+  adatok listájában. Az idővonalon a buborék mellett (egérrel fölé állva) „+”, a kijelölt üzenetnél az <kbd>R</kbd> billentyű, a szűrősávon
+  pedig <em>★ A megjelöltek a jelentésbe</em> – a nézet összes megjelölt üzenete a szűrőkkel együtt (jelöld meg ☆ / <kbd>M</kbd>, aztán egyszerre).
+  Az üzenetek a hozzájuk írt jegyzetekkel együtt kerülnek a jelentésbe.</li>
+  <li><strong>+ Jelentésbe:</strong> az üzenet részleteinél (a ☆ Megjelölés mellett), a személy <em>Adatlapján</em>, egy csoport kártyáján, a
+  <em>Közös adatok</em> és a <em>Kinyert adatok</em> egy-egy adatánál, a <em>Két személy összevetésénél</em>, a <em>Kronológia</em> eseményeinél, a jegyzeteknél, és a <em>Megjelölt
+  üzenetek</em> oldalon (<em>Mind a jelentésbe</em>). Ami már benne van, ott ✓ látszik. Az első hozzáadás magától indít egy összefoglaló jelentést.</li>
+  <li><strong>Kijelölt anyag:</strong> a tételek sorrendje <em>húzással</em> (a ⠿ fogantyúnál) vagy ↑ ↓ nyilakkal állítható; <em>+ Alcím</em>: témacím a
+  tételek közé (pl. „Pénzügyek”), amely a jelentésben csoportosítja őket (a számozás csak a tételeket számolja); <em>Az üzenetek környezete</em>:
+  nincs / ±2 / ±5 / ±10 üzenet ugyanabból a beszélgetésből – a jelentésben a kijelölt üzenet kiemelve, a környezete halványabban, hogy érthető legyen; mindegyikhez megjegyzés írható („Vizsgálói megjegyzés – nem a
+  bizonyíték része”), és ✕-szel kivehető. Üzenet a teljes forrásadataival kerül be; személy az adatlap összesítésével; csoport a tagjaival; adat a
+  személyenkénti előfordulással és szövegrészletekkel; esemény az alátámasztó üzenetekkel.</li>
+  <li>Egy ügyben több jelentésterv is lehet (<em>+ Új jelentés</em>, választó); a <em>+ Jelentésbe</em> mindig a kiválasztotthoz ad. A terv törlése
+  az elkészült jelentésfájlokat nem érinti. Minden változtatás az audit-naplóba kerül.</li>
+  <li><strong>A jelentés elkészítése:</strong> ugyanolyan hiteles HTML-fájl, mint a többi jelentés (ujjlenyomata az audit-naplóban), a
+  <span class="menu-path">📄 Jelentések</span> között 🧩 jellel; ott nyitható meg, ellenőrizhető és nyomtatható <strong>PDF</strong>-be.
+  A képek, hangok, videók beágyazása választható (alapból ki, mert nagy lehet).</li>
+  <li><strong>Előnézet:</strong> megmutatja, hogyan nézne ki a jelentés most – nem ment fájlt, nincs ujjlenyomata, nem kerül az audit-naplóba,
+  így a próbálgatás nem szaporítja a hiteles jelentéseket.</li>
+</ul>
+<h4>Fejléc és lábléc</h4>
+<p><span class="menu-path">⚙ Beállítások → Jelentések fejléce és lábléce</span>: szervezet, valamint fejléc és lábléc bal / közép / jobb része.
+Mezők kapcsos zárójelben: <code>{szervezet}</code>, <code>{ügy}</code>, <code>{ügyszám}</code>, <code>{készítő}</code>, <code>{szerep}</code>,
+<code>{jelentés}</code>, <code>{dátum}</code>, <code>{oldal}</code>, <code>{oldalak}</code>. Alapból: fent a szervezet és az ügyszám, lent a jelentés címe,
+a dátum és „3. oldal / 12”. A PDF minden oldalán megjelenik; a képernyőn a jelentés elején és végén (oldalszám nélkül). A program beállítása
+minden ügyre érvényes; <em>Ennél az ügynél</em> eltérő változat adható meg (az ügyben tárolva, naplózva). Az előnézet mintaadatokkal mutatja.</p>
+
+<h3 id="tablazat-excel-csv">Táblázat (Excel / CSV)</h3>
+<p>A <span class="menu-path">⤓ Táblázat</span> gomb a nézetet táblázatként adja ki, <strong>ugyanazokkal a szűrőkkel</strong>, amelyek a képernyőn
+be vannak állítva. Megtalálod: az idővonalon (személy vagy közös idővonal), a keresési találatoknál (az összes találat, nem csak a betöltöttek),
+a Megjelölt üzeneteknél, a kulcsszó-találatoknál, a Hívásoknál, a Kinyert adatoknál, a Képek metaadatainál és a Kronológiánál.</p>
+<ul>
+  <li><strong>Excel (.xlsx):</strong> az időpontok valódi dátumcellák (szűrhetők, rendezhetők), a fejléc rögzített és szűrhető. A második
+  munkalap (<em>Forrás</em>) leírja, mi van a táblázatban: ügyszám, a vizsgálatot készítő, a szűrők, a sorok száma, a készítés ideje.</li>
+  <li><strong>CSV:</strong> pontosvesszővel tagolt, UTF-8 (a magyar Excel így helyesen nyitja meg). Ha egy cella <code>=</code>, <code>+</code>,
+  <code>-</code> vagy <code>@</code> jellel kezdődik, elé egy <code>'</code> kerül, hogy az Excel ne futtassa képletként az üzenet szövegét.</li>
+  <li>Minden üzenetsorban ott a forrás: a forrásfájl és hash-e, a fájl a forráson belül, a rekord-azonosító, az eredeti időbélyeg és az
+  időpont UTC-ben is – egy kiemelt sor is visszakereshető a bizonyítékig.</li>
+  <li>A fájl letöltődik, és az ügy <code>exports</code> mappájába is mentődik; a SHA-256 lenyomata az audit-naplóba kerül.
+  <span class="menu-path">📄 Jelentések → Táblázatok (exportok)</span>: lista, <em>Letöltés</em>, <em>Ellenőrzés</em>.</li>
+  <li>Az Excel korlátai miatt egy cellába legfeljebb 32 767 karakter fér, és a vezérlőkaraktereket „�” jelre kell cserélni. Ha ez
+  előfordul, a <em>Forrás</em> lap kiírja, hány cellát érintett; az ügyben az eredeti szöveg változatlan.</li>
+</ul>
+
+<h3 id="jelentes-pdf-ben">Jelentés PDF-ben</h3>
+<p>A Jelentések listájában (és a frissen elkészült jelentés ablakában) a <em>PDF készítése</em> gomb a jelentés nyomtatható PDF-változatát
+készíti el és tölti le. A PDF-et a gépen lévő Microsoft Edge (más rendszeren Chrome vagy Chromium) nyomtatja, a háttérben, internet nélkül;
+a jelentés mellé kerül az ügy <code>reports</code> mappájába, a hash-e az audit-naplóba. Ezután <em>PDF letöltése</em> és <em>PDF ellenőrzése</em>
+látszik. PDF csak a készítéskori hash-sel egyező jelentésből készül; a hiteles fájl továbbra is a HTML-jelentés, a PDF annak nyomtatott
+alakja. Az átadási csomagba a jelentés mellé a PDF-je is bekerül.</p>
+
+<h2 id="atadas">17. Átadási csomag</h2>
+<ol class="steps">
+  <li><span class="menu-path">📄 Jelentések</span>: jelöld be az átadandó jelentéseket és táblázatokat (exportokat) a sorok elején.</li>
+  <li><em>Átadási csomag (n)…</em>: add meg az ügyszámot / hivatkozást, az átadót (az ügy adataiból előre kitöltve), az átvevőt, megjegyzést; döntsd el, hogy az audit-napló is kerüljön-e bele.</li>
+  <li><em>Csomag készítése</em>: a program csak a hash-ükkel egyező fájlokat csomagolja (jelentés, a jelentés PDF-je, táblázat).</li>
+  <li>A kész ZIP SHA-256 hash-ét írd be a kinyomtatott jegyzőkönyv erre fenntartott sorába (a fájl a saját hash-ét nem tartalmazhatja), és írjátok alá.</li>
+</ol>
+<p>A ZIP tartalma: a jelentések (ha készült, a PDF-változatuk is), a kijelölt táblázatok, igény szerint az audit-napló ellenőrzési jegyzékkel, <code>SHA256SUMS.txt</code> (minden fájl hash-e) és a nyomtatható
+<strong>átadás-átvételi jegyzőkönyv</strong>. A csomagok az ügy <code>atadas</code> mappájában maradnak; a Jelentések oldal alján újra letölthetők és ellenőrizhetők.</p>
+
+<h2 id="audit">18. Audit-napló</h2>
+<p><span class="menu-path">🛡 Audit</span>: minden, ami az ügyben történt, a legfrissebb elöl – importálás, összevonás, jegyzet, jelölés, jelentés, mentés, átadás.</p>
+<ul>
+  <li>A bejegyzések hash-lánccal kapcsolódnak: egy utólagos módosítás vagy törlés kimutatható, és a program megmutatja, melyik bejegyzésnél sérült a lánc.</li>
+  <li>Az oldal tetején a lánc utolsó hash-e – ha ezt feljegyzed, később az is kiderül, ha a napló végéről hiányzik valami.</li>
+  <li>Szűrés műveletre, napokra és szavakra; egy bejegyzésre kattintva a teljes rekord és a hash-ek.</li>
+  <li><em>Exportálás (ZIP)…</em>: a napló változatlanul és egy ellenőrzési jegyzék (SHA-256, bejegyzésszám, utolsó hash, a lánc képlete).</li>
+</ul>
+
+<h2 id="mentes">19. Biztonsági mentések</h2>
+<p><span class="menu-path">⚙ Beállítások → Biztonsági mentések</span>. A mentés az ügy mappája mellé kerül (<code>…mentes-…</code>): az adatbázis és az audit-napló másolata.</p>
+<ul>
+  <li>Importálás előtt a program magától ment. <em>Mentés most</em>: kézi mentés bármikor.</li>
+  <li><em>Ellenőrzés</em>: a mentett adatbázis épsége és a mentett napló lánca.</li>
+  <li><em>Törlés…</em>: megerősítéssel; a törölt mentés hash-e az audit-naplóba kerül. Olyan mappát, amelyben más fájl is van, a program nem töröl.</li>
+</ul>
+
+<h2 id="billentyuk">20. Gyorsbillentyűk</h2>
+<p>Az idővonal billentyűi akkor működnek, ha éppen nem szövegmezőbe gépelsz. A lista a programban is elérhető: <kbd>?</kbd> vagy a szűrősáv <em>⌨ Billentyűk</em> gombja.</p>
+<table>
+  <tr><th style="width:26%">Billentyű</th><th>Művelet</th></tr>
+  <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>A következő / előző üzenet kijelölése az idővonalon</td></tr>
+  <tr><td><kbd>N</kbd> / <kbd>Shift</kbd>+<kbd>N</kbd></td><td>Ugrás a következő / előző megjelölt üzenetre</td></tr>
+  <tr><td><kbd>M</kbd></td><td>A kijelölt üzenet megjelölése / a jelölés levétele</td></tr>
+  <tr><td><kbd>R</kbd></td><td>A kijelölt üzenet a jelentésbe (a Jelentésszerkesztő kiválasztott jelentésébe)</td></tr>
+  <tr><td><kbd>J</kbd></td><td>Jegyzet a kijelölt üzenethez</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>A kijelölés megszüntetése (nyitott ablaknál az ablakot zárja)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Jegyzetírás közben: hivatkozás a kijelölt üzenetre</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Jegyzetírás közben: mentés</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Keresés az összes üzenetben</td></tr>
+  <tr><td><kbd>?</kbd></td><td>A gyorsbillentyűk listája</td></tr>
+</table>
+
+<h2 id="korlatok">21. Amit érdemes tudni (korlátok)</h2>
+<ul>
+  <li><strong>Csak az látszik, ami az exportban van.</strong> Ha egy beszélgetés vagy fájl nincs a mentésben, a program nem tud róla. A „hiányzó” melléklet azt jelzi, hogy az export csak megemlíti.</li>
+  <li><strong>Csoporttagság.</strong> A Messenger- és Instagram-export felsorolja a csoportok tagjait (korábbi importnál a <em>Csoportok</em> oldalon
+  pótolható); a többi forrásnál tagnak az számít, aki írt a csoportba. A kapcsolati háló két személyt akkor köt össze, ha ugyanabba a csoportba
+  <em>írtak</em>; a csak olvasó tagokat a <em>Csoportok</em> oldal mutatja. A csoportos üzenet a küldője idővonalán jelenik meg.</li>
+  <li><strong>Irány.</strong> A küldött / kapott irány a tulajdonos beállításán múlik; ha a sárga figyelmeztető sáv látszik, előbb azt rendezd.</li>
+  <li><strong>„Legkorábbi” fájl.</strong> Az azonos fájloknál a legkorábbi előfordulás csak a betöltött forrásokon belül igaz.</li>
+  <li><strong>Hívások.</strong> A Messenger csak a hívás időtartamát adja; a hívó és a „nem fogadott” jelzés a Telegramból ismert.</li>
+  <li><strong>Reakciók.</strong> A Messenger / Instagram reakcióinak nincs időpontja.</li>
+  <li><strong>A -né alak</strong> az összevonási javaslatokban a házastársat is jelölheti – mindig ellenőrizd az idővonalon.</li>
+  <li><strong>Még nem támogatott:</strong> Viber (mintafájl szükséges), Outlook MSG / PST, Cellebrite.</li>
+</ul>
+
+<h2 id="hiba">22. Hibaelhárítás</h2>
+<table>
+  <tr><th style="width:36%">Jelenség</th><th>Teendő</th></tr>
+  <tr><td>Sárga sáv: „A saját fiók nem ismerhető fel biztosan”</td><td><span class="menu-path">⚙ Beállítások → Saját fiókok</span>: jelöld meg a tulajdonost.</td></tr>
+  <tr><td>Az import jelszót kér</td><td>A titkosított tároló jelszavát írd a megjelenő mezőbe; jelszó nélkül a titkosított részek nem olvashatók.</td></tr>
+  <tr><td>„Ezt a forrást már betöltötted”</td><td>Ugyanaz a fájl nem kerül be kétszer; egy újabb, bővebb export viszont a hiányzó üzeneteket és a csevegések hiányzó fájljait adja hozzá.</td></tr>
+  <tr><td>Egy személy idővonala hiányosnak tűnik</td><td>Nézd meg az <span class="menu-path">🔗 Összevonási javaslatokat</span>: valószínűleg több személyként szerepel.</td></tr>
+  <tr><td>A jelentés ellenőrzése „✗ a fájl megváltozott”</td><td>A fájl a készítés után módosult; készíts új jelentést. Átadási csomagba a megváltozott jelentés nem kerülhet.</td></tr>
+  <tr><td>Az audit-napló „sérült”</td><td>A program megmutatja az első hibás bejegyzést. Ne folytasd a munkát; a legutóbbi biztonsági mentést ellenőrizd, és dokumentáld az eltérést.</td></tr>
+  <tr><td>Indítás után egy-két oldal első megnyitása lassabb</td><td>A program indulás után a háttérben előre kiszámolja a lassabb részeket (kinyert
+  adatok, kifejezések, képek – nagy ügynél néhány másodperc); utána ezek azonnal nyílnak. Közben a program használható.</td></tr>
+  <tr><td>A „+ Jelentésbe” nem abba a jelentésbe tett</td><td>Mindig a <span class="menu-path">🧩 Jelentésszerkesztő</span>ben kiválasztott jelentésbe kerül;
+  ott válaszd ki a másikat, vagy a tételt ✕-szel vedd ki.</td></tr>
+  <tr><td>Az ablak nem reagál, vagy kétszer fut</td><td>Zárd be az összes Threadline-ablakot, és indítsd újra a parancsikonnal; egy ügyet egyszerre csak egy példány tartson nyitva.</td></tr>
+</table>
+
+<p class="colophon" style="margin-top:40px;color:#5b6470;font-size:13px">Threadline · használati útmutató · a program 2026. novemberi állapota szerint. © 2026 DarkHeadShadow (készítő és fejlesztő). A technikai részletek: <code>docs/ARCHITEKTURA.md</code>.</p>
+</body>
+</html>

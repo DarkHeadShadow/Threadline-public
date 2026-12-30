@@ -1,0 +1,4 @@
+# Only for building the installers (packaging/README.md); the program itself needs requirements.txt.
+pyinstaller>=6.10
+# Linux only: pywebview's GTK window (needs the system's WebKit2GTK, see packaging/README.md)
+PyGObject>=3.48; sys_platform == "linux"

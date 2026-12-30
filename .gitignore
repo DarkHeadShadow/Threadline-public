@@ -1,0 +1,37 @@
+# Allow-list: nothing is tracked unless listed here, so a case, a backup or an export can never be committed by accident.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/NOTICE
+!/THIRD-PARTY-NOTICES.md
+!/THIRD-PARTY-LICENSES.txt
+!/licenses/
+!/requirements.txt
+!/Threadline.cmd
+!/threadline/
+!/ui/
+!/docs/
+!/assets/
+!/packaging/
+!/.github/
+!/requirements-build.txt
+
+# never: cases, their backups and handover packages, even if one is created inside an allowed folder
+*.threadline/
+*.threadline.mentes-*/
+atadas/
+
+# tests are kept locally only
+threadline/tests/
+ui/src/**/*.test.ts
+
+# build output, dependencies, caches, logs
+__pycache__/
+*.pyc
+.pytest_cache/
+ui/node_modules/
+ui/dist/
+*.log
+packaging/dist/
+packaging/build/

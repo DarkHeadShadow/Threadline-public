@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Threadline
+GenericName=Beszélgetések egy idővonalon
+Comment=Offline, forenzikus vizsgálat: Messenger, Instagram, WhatsApp, Telegram és e-mail exportok egy idővonalon
+Exec=Threadline %f
+Icon=threadline
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=Threadline
